@@ -16,7 +16,7 @@ author_links:
     url: "https://github.com/ewewraw"
     link_label: "ewewraw"
 intro: "<p>Canvas has always been HTMHell's blind spot: lots of pixels, no markup to roast. Why did an API that puts real, accessible HTML inside canvas go viral?</p>"
-image: "advent26_"
+image: "advent26_8"
 active: true
 date: 2026-12-08
 ---
