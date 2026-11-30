@@ -9,7 +9,7 @@ author_links:
     link_label: "Website"
 intro: "<p>SVG maps: can you make them accessible? How far can we go?</p>"
 image: "advent26_1"
-active: true
+active: false
 ---
 
 On many sites, maps are added without any thought for accessibility: countries you can click but cannot reach with the keyboard, links without a name, colour as the only way to tell one area from another.

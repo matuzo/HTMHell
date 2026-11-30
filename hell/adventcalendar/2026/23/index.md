@@ -15,7 +15,7 @@ author_links:
     link_label: "@kolombiken"
 intro: "<p>Is HTML really accessible by default or are there things that might be good to refuse to use?</p>"
 image: "advent26_1"
-active: true
+active: false
 ---
 
 Have you heard that <q>HTML is accessible by default</q>? I used to believe that when I was younger. Surely the smart people writing specifications, deciding what elements should exist and implementing them in the browser made sure that it works for everyone. Guess what?

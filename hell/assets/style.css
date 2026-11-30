@@ -135,6 +135,9 @@ blockquote>p:only-child {
   content: "";
 }
 
+blockquote:has(+.blockquote-source) {
+  margin: 0;
+}
 
 .js-focus-visible :focus:not(.focus-visible) {
   outline: none;

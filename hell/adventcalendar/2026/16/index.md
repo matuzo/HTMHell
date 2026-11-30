@@ -9,7 +9,7 @@ author_links:
     link_label: "davedavies.dev"
 intro: "<p>Colour swatches, size pickers, dropdowns and sale prices are where product pages often break for disabled users. Here's how to build them from native HTML and modern CSS, so the page looks great and works for everyone.</p>"
 image: "advent26_16"
-active: true
+active: false
 ---
 
 <!-- prettier-ignore-start -->

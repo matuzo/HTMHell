@@ -9,7 +9,7 @@ author_links:
     link_label: "nadja-zollo"
 intro: "<p>Nadja shares how chasing a silent speech recognition bug in Safari on iOS unexpectedly led her to the Web Audio API.</p>"
 image: "advent26_1"
-active: true
+active: false
 ---
 In web development, as in most of life, there's rarely just one way to get the result you want. Sometimes that's overwhelming. How do you know which path to pick? The upside of having options is that you can try different approaches and see what sticks. The best part is discovering an option you didn't even know existed.
 

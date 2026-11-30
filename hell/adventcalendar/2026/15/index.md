@@ -12,7 +12,7 @@ author_links:
     link_label: "@lara_amalia (de/en)"
 intro: "<p>Adding or removing a div element can fix or break a layout. Three examples show why the law of proximity can help build a solid HTML foundation for flexible CSS layouts.</p>"
 image: "advent26_1"
-active: true
+active: false
 ---
 
 Working on different web projects with other developers from various backgrounds left me with the impression that it’s not always obvious to everyone how to structure HTML code in a way that lets CSS layouts work their magic. In a previous HTML advent calendar article I wrote about [how to get started with a web page’s HTML code based on a given wireframe](https://www.htmhell.dev/adventcalendar/2022/1/). This time, I’d like to go a bit further and talk about additional (non-semantic) markup required to build micro- and macro layouts.

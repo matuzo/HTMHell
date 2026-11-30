@@ -31,15 +31,23 @@ Why does that use an underscore rather than a hyphen?
 
 Here's how the `lang` attribute works:
 
-> The lang attribute specifies the primary language for the element's contents and for any of the element's attributes that contain text. Its value must be a valid BCP 47 language tag
->
-> [3.2.6.2 The lang and xml:lang attributes](https://html.spec.whatwg.org/#the-lang-and-xml:lang-attributes)
+<blockquote>
+The lang attribute specifies the primary language for the element's contents and for any of the element's attributes that contain text. Its value must be a valid BCP 47 language tag
+</blockquote>
+
+<p class="blockquote-source">
+  <a href="https://html.spec.whatwg.org/#the-lang-and-xml:lang-attributes">3.2.6.2 The lang and xml:lang attributes</a>
+</p>
 
 OK, so what is a valid BCP 47 language tag?
 
-> Language tags permit only the characters A-Z, a-z, 0-9, and HYPHEN-MINUS (%x2D).
->
-> [6.  Character Set Considerations](https://www.rfc-editor.org/info/rfc4647/)
+<blockquote>
+Language tags permit only the characters A-Z, a-z, 0-9, and HYPHEN-MINUS (%x2D).
+</blockquote>
+
+<p class="blockquote-source">
+  <a href="https://www.rfc-editor.org/info/rfc4647/">6.  Character Set Considerations</a>
+</p>
 
 For example, `en` is English. `en-GB` is British English and `en-CA` is Canadian English.  The two parts are separated by a hyphen.
 
@@ -47,9 +55,15 @@ For example, `en` is English. `en-GB` is British English and `en-CA` is Canadian
 
 That's not the *only* way language tags can appear in HTML. If you want your web page to show a little preview when you share it - perhaps on social media or a messaging app - you can use Open Graph Protocol. 
 
-> `og:locale` - The locale these tags are marked up in. Of the format language_TERRITORY. Default is `en_US`.
->
->[Optional Metadata - Open Graph Protocol](https://ogp.me/#optional)
+<blockquote>
+
+`og:locale` - The locale these tags are marked up in. Of the format language_TERRITORY. Default is `en_US`.
+
+</blockquote>
+
+<p class="blockquote-source">
+  <a href="https://ogp.me/#optional">Optional Metadata - Open Graph Protocol</a>
+</p>
 
 (Hurrah for American hegemony!)
 
@@ -95,17 +109,20 @@ The nearest I can find to an explanation is [this Pull Request](https://github.c
 
 Despite Facebook removing the page, it lives on! Take a look at the [documentation for embedded posts](https://developers.facebook.com/documentation/plugins/embedded-posts). It says:
 
-> When you load the SDK, change the value of js.src to use your locale. Replace en_US with your locale, e.g., fr_FR for French (France):
->
-> `'https://connect.facebook.net/fr_FR/sdk.js';`
+<blockquote>When you load the SDK, change the value of js.src to use your locale. Replace en_US with your locale, e.g., fr_FR for French (France):</blockquote>
+
+<p class="blockquote-source"><code>'https://connect.facebook.net/fr_FR/sdk.js';</code></p>
 
 Which, I *think*, leads us to the answer. An answer which was hidden in the question the whole time. A language is *not* the same as a locale.
 
 A language *only* tells you about the language. A locale, by contrast, tells you about the user's preferences.
 
-> A locale comprises the language, territory, and code set combination used to identify a set of language conventions. These conventions include information on collation, case conversion, and character classification, the language of message catalogs, date-and-time representation, the monetary symbol, and numeric representation.
->
-> [Understanding locale - IBM](https://www.ibm.com/docs/en/aix/7.3.0?topic=locales-understanding-locale)
+<blockquote>A locale comprises the language, territory, and code set combination used to identify a set of language conventions. These conventions include information on collation, case conversion, and character classification, the language of message catalogs, date-and-time representation, the monetary symbol, and numeric representation.</blockquote>
+
+
+<p class="blockquote-source">
+  <a href="https://www.ibm.com/docs/en/aix/7.3.0?topic=locales-understanding-locale">Understanding locale - IBM</a>
+</p>
 
 Do you know if 10/08/12 is the 10th of August or the 8th of October?
 

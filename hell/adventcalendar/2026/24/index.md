@@ -9,7 +9,7 @@ author_links:
     link_label: "Website"
 intro: "<p>Short introductory text</p>"
 image: "advent26_1"
-active: true
+active: false
 ---
 Some text.
 Some text.

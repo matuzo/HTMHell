@@ -91,7 +91,7 @@ tags:
     const clicked = e.target.closest('button')
     if (clicked) {
       updateView(clicked.dataset.view, clicked);
-      localStorage.setItem('html_calendar25view', clicked.dataset.view)
+      localStorage.setItem('html_calendar26view', clicked.dataset.view)
     }
   })
 
@@ -103,8 +103,8 @@ tags:
     calendar.classList = `acalendar acalendar--${type}`
   }
 
-  if (localStorage.getItem('html_calendar25view')) {
-    const type = localStorage.getItem('html_calendar25view')
+  if (localStorage.getItem('html_calendar26view')) {
+    const type = localStorage.getItem('html_calendar26view')
     updateView(type, document.querySelector(`button[data-view="${type}"]`))
   }
 

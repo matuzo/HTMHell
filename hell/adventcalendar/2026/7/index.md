@@ -1,173 +1,325 @@
 ---
-title: "Hidden until found"
-author: "Roy Keur"
-author_bio: "Front-end developer at Dutch digital and creative agency Gedachtegoed in Amsterdam, the Netherlands. Travels frequently by train for leisure, does shamefully not own a bicycle, likes 100% pure chocolate."
+title: "Build an Accessible Responsive Header Navigation with HTML and CSS"
+author: "Michaël Vanderheyden"
+author_bio: "Michaël Vanderheyden is a web developer passionate about building accessible, user-friendly interfaces with clean and modern HTML and CSS. As a martial artist, he brings discipline and respect to creating thoughtful, high-quality digital experiences."
 date: 2026-12-07
 author_links:
+  - label: "Website"
+    url: "https://th3s4mur41.me"
+    link_label: "th3s4mur41.me"
   - label: "Bluesky"
-    url: "https://bsky.app/profile/sprintercity.bsky.social"
-    link_label: "sprintercity.bsky.social"
-  - label: "Mastodon"
-    url: "https://zug.network/@sprintercity"
-    link_label: "zug.network/@sprintercity"
-intro: "<p>The new until-found value of the hidden attribute lets authors hide content while keeping it available to the user agent. An analysis of what it improves, its limitations and its issues, compared with several alternatives.</p>"
+    url: "https://bsky.app/profile/th3s4mur41.me"
+    link_label: "@th3s4mur41.me"
+intro: "<p>Build a responsive header navigation that keeps its links visible as a row by default and enhances them into a popover navigation when the header is narrow. This guide combines semantic HTML, the Popover API, and CSS container queries, with a fallback for browsers that lack popover support.</p>"
 image: "advent26_7"
-active: true
+active: false
 ---
 
-The `hidden` attribute has always been an odd way of hiding elements. It allows a developer to hide elements with HTML and this by itself has been a source of debate since it was introduced. [A couple of years ago, this attribute was already discussed over here](https://www.htmhell.dev/adventcalendar/2023/11/), but what has been predicted as the future has turned into a reality today.
-It appears `hidden` is no longer _truly_ hidden since the introduction of `until-found` as a new value for this attribute.
+Imagine a header that keeps its navigation links in a clean row when there's room, then turns them into a compact navigation when the header gets narrow—all without JavaScript or duplicate markup. That's what we'll build: one semantic navigation enhanced with the Popover API and a CSS container query, so it adapts to the header's width whether it's in a full page or a narrow sidebar.
 
-From the beginning, we were promised in the specs that when you add `hidden` to an element, you make it hidden from all presentations. Since `until-found` has been implemented, I feel a bit lied to, as this new value seems to break that promise. I would say it is a good idea to revisit this nefarious attribute to see what has actually changed and what we can learn from it.
+Preview the finished result in the [CodePen](https://codepen.io/editor/th3s4mur41/pen/01a116cf-9b21-7d44-a370-b568033f4db1). Resize the header and try both left-to-right and right-to-left text directions to see how the same navigation adapts.
 
+We'll build it as a progressive enhancement: the basic navigation works first, and browsers that support the newer features get the compact navigation as an extra. In browsers without popover support, the links stay visible and can wrap onto multiple lines.
 
-## Hiding important content with `display:none` (and `hidden`) has shortcomings
+## Start with the HTML structure
 
-Let's start with a brief reminder of why `hidden="until-found"` was introduced in the first place. The very basics are that `hidden` applies `display: none` to an element, as defined in the user agent stylesheet, but using `display: none` can lead to some shortcomings.
+I usually prefer a mobile-first approach, but this time we'll start with the wide layout and add the compact version as a progressive enhancement. That way, the navigation still works in browsers without popover support.
 
-Some years ago, various news media found it a good idea to cut stories on their websites in two parts by inserting a 'Continue reading' button at some point in their articles, especially on mobile devices. Below is a simplified snippet of how this concept is applied today:
-
-```html
-<p>
-    You could either take a boat or fly to Lorem Ipsum Island, but the flights are all cancelled due to a lack of available aircraft, so you will have to take a boat.
-</p>
-<button type="button" aria-expanded="false">
-    Continue reading this article
-</button>
-<p data-readmore-hidden="1" style="display: none;">
-    You can either use a catamaran, which takes one hour and fifteen minutes with departure time at 11:30, or take the slower cruise ship which takes two hours and 30 minutes, with departure time at 9:30.
-</p>
-```
-
-_Note: the original code in this snippet uses `display: none`, not `hidden`, and I have retained this. In the chapter about the specs later on, I will discuss why `display: none` might indeed be a better choice than `hidden` in this context._ 
-
-
-If you want to search for "_departure time_" in this snippet, you have got two choices: either read the whole article or use the in-browser **find-in-page** functionality that can for instance be triggered by pressing `CMD+F` or `CTRL+F` on a keyboard. If you try to use find-in-page, however, you will get zero (0) results. Why? If you hide content with `display: none`, you render it not only invisible and inaccessible to the user, but also to the user agent and that is what tries to search for any matches. 
-
-What also will not work with hidden content is linking to a page anchor (think of `website.test/some-page#paragraph-1`) and using text fragments in the URL to highlight text (think of `website.test/some-page#:~:text=departure%20time`).
-
-
-## How `hidden="until-found"` fixes these shortcomings
-
-To make hidden content searchable by the user agent, we can now use `hidden="until-found"`, which uses `content-visibility: hidden` instead of `display: none`. 
-
-By using `content-visibility`, the element keeps its box, but its contents are not rendered, and the browser retains its state (for example, scroll positions) instead of throwing it away like `display: none` does. It allows a browser to tell content that should _really_ be hidden apart from content that is hidden but should still be searchable.
-
-Note: just using `content-visibility` on an element by itself does not make the element searchable. Using `hidden="until-found"` _does_. Also, it is worth mentioning that using `until-found` still does _not_ make content available to screen readers: `hidden` is meant to hide content from all presentations (see below) and a user agent is _not_ a presentation.
-
-In practice, `hidden="until-found"` works like this: when a user searches for a term with find-in-page or text fragments, the browser searches through all searchable content. In case of a match, the browser triggers an associated `beforematch` event on the element that contains the match and `hidden="until-found"` will be removed from the element, before scrolling to the newly revealed match. The removed attribute will not be re-added to the element, even when closing find-in-page, so the element will not be hidden again in the currently active browser session.
-
-
-## Notes on what specs state about `hidden`
-
-[The specs state the following](https://html.spec.whatwg.org/multipage/interaction.html#the-hidden-attribute) about the `hidden` attribute: "_if something is marked `hidden`, it is hidden from all presentations, including, for instance, screen readers_". It is fairly strict on what you should use `hidden` for. Using `hidden` on elements that "_could legitimately be shown in another presentation_" (for example, in a tabs pattern) is deemed 'incorrect' because "_the tabbed interface is merely a kind of overflow presentation_", explaining you could "equally well" have "one big page with a scrollbar".
-
-I tend to agree with the principle of this statement from a vision of "(information on) the internet should be available to all" and "important information should not be hidden anyway", but what if when we _do_ want to temporarily hide content? We should apparently _not_ use `hidden`, but should we also not use `display: none` since that is essentially what `hidden` does? That would be strange, as we all use `display: none` to hide elements in all kinds of use-cases, such as this previous snippet, but also accordions, tabs, header navigation menus, etc. Even a closed native `<dialog>` uses `display: none` internally. Is that supposed to be different, then?
-
-### The mysterious `Hidden` state
-
-Interestingly, the specs also state (no pun intended) this: "_User agents should not render elements that are in the `Hidden` state_". This **state** is what sets `hidden` apart from `display: none` semantically: applying `display: none` to an element does not give an element the `Hidden` state. 
-
-This `Hidden` state is only relevant for the browser, as it is the _browser_ that uses this state to determine the relevance of the content. A user will not notice the visible difference between `hidden` and `display: none`. There can be cases, however, where states _do_ get relevant for the user. I will talk about such a case in the final chapter of this article.
-
-So, elements with the `hidden` attribute get the `Hidden` state, but didn't `until-found` explicitly enable user agents to actually make elements visible? Perhaps surprisingly, elements with `hidden="until-found"` do _not_ get the `Hidden` state. Instead, a special `Hidden Until Found` state is introduced, which allows an element to be accessible to find-in-page and fragment navigation, although conditionally an element "_needs to be affected by layout containment_" (essentially if `display` is not `none`, `contents` or `inline`). It appears `hidden="until-found"` is more different from `hidden` than I thought.
-
-
-## Comparison with `<details>`
-
-`hidden="until-found"` works similarly to `<details>`. Both use `content-visibility` to hide content. However, `<details>` was not meant to work like this when it was introduced. Its original purpose was simply to allow a user to toggle the visibility of content without having to resort to using JavaScript or CSS and its original implementation worked with a `display: none` toggle too. Only when `content-visibility` arrived in browsers was `display: none` replaced by it. 
-
-Notable differences to `hidden="until-found"` are that you **will be able to collapse `<details>` natively** after a match has caused it to expand and `<details>` has user interface additions like a (native) marker, suggesting there is hidden content to expand, while `hidden="until-found"` does not give any visual clues. 
-
-
-## An accordion use-case with `hidden="until-found"`
-
-Let us make an accordion where we can search in collapsed content, using `hidden="until-found"`. As a base, we can take this [Accordion Example in the ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/examples/accordion/#support-notice-header). That example already makes use of `hidden=""` – the attribute the specs kind of told us _not_ to use here! – to hide content, so to make the content available for find-in-page is as simple as adding `until-found` as a value to that same attribute. 
-
-Consider the following HTML snippet, where JavaScript has been omitted for brevity:
+Start with a header containing a logo and a navigation landmark. The `aria-label` gives the landmark a name, which helps people using screen readers tell it apart from other navigation areas on the page.
 
 ```html
-<div id="accordionGroup" class="accordion">
-    <h3>
-        <button type="button" aria-expanded="false" class="accordion-trigger" aria-controls="sect1" id="accordion1id">
-            <span class="accordion-title">
-                Some title
-                <span class="accordion-icon"></span>
-            </span>
-        </button>
-    </h3>
-    <div id="sect1" role="region" aria-labelledby="accordion1id" class="accordion-panel" hidden="until-found">
-        Some hidden content.
-    </div>
-</div>
+<header class="main-header">
+  <img class="logo" src="logo.png" alt="Site name" />
+  <nav aria-label="Main">
+    <ul id="main-nav">
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Page 1</a></li>
+      <li><a href="#">Page 2</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+</header>
 ```
 
-Here we manage to more or less replicate `<details>`, as we can expand the content by searching inside the hidden content, while also being able to collapse it, but there are notable differences.
+This first example shows the simple version of the markup. We'll add a button and the `popover` attribute to this same list in the next section.
 
-Firstly, **headings keep their semantic meaning** consistently. `<details>` has a limitation [Scott O'Hara elaborates on in more detail](https://www.scottohara.me/blog/2022/09/12/details-summary.html), but the core issue here is that when you place a heading inside the compulsory `<summary>`, browsers and screen readers could interpret this heading as _presentational_, which messes up the intended semantics of the page.
+## Set up the wide layout
 
-Secondly, we **do need JavaScript** to control the visibility state of the content and the state of `aria-expanded`. Using JavaScript allows us to let `hidden="until-found"` truly shine here, as we can listen for the `beforematch` event to fire and use that to toggle the visibility state. Interestingly, just like how you can't just place `content-visibility: hidden` somewhere and an element will be searchable for the user agent, you cannot just place a `beforematch` event listener on an element with visually clipped content and expect it to fire. You must use `hidden="until-found"` for this to work.
-
-
-## About browser support
-
-Chromium has shipped `hidden="until-found"` since 2022 (Chrome 102), Firefox followed in February 2026 (Firefox 148), and Safari 26.2 (December 2025) shipped it as well, together with the `beforematch` event. Safari's support still counts as partial because it does not yet scroll to the revealed match ([WebKit bug 304174](https://bugs.webkit.org/show_bug.cgi?id=304174)).
-
-If a browser does not support `until-found`, it falls back to using `display: none`, as if it were a plain `hidden` attribute, which makes this a neat progressive enhancement. Instead of using the regular fallback, I would rather _show_ the content by default by applying `display: block`. The same principle applies when JavaScript is disabled, except here we need to additionally declare `content-visibility: visible`. With JavaScript disabled, consider hiding the toggle button too, as the content will be visible anyway. Nowadays applying CSS when JavaScript is disabled is easy, since `@media (scripting: none)` is widely available.
-
-
-## A cursed thought experiment
-
-In case `<details>` is not a viable option, we need to use JavaScript and that means a screen reader user will need to use a button to toggle the visibility of hidden content, whether it has `until-found` or not. There are ways to work around this need to toggle.
-
-I have come up with a cursed way of implementing `hidden="until-found"` by actually _not_ hiding its contents by default. Consider this CSS snippet:
+Before making the navigation responsive, let's set up its basic styles. These examples use CSS nesting, which lets us write styles for child elements inside their parent rule. This reset removes the default list markers, margin, and padding from the navigation list.
 
 ```css
-[hidden='until-found'] {
-    content-visibility: visible;
-    display: block;
-    contain: strict; 
-    contain-intrinsic-height: 1px;
+nav {
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
 }
 ```
 
-Some key points here:
+The [CodePen demo](https://codepen.io/editor/th3s4mur41/pen/01a116cf-9b21-7d44-a370-b568033f4db1) contains more styling rules, but those are not absolutely necessary to make the layout work correctly.
+Next, add the header layout and colors.
 
-- `content-visibility: visible` is applied to override the default browser implementation of `hidden="until-found"`;
-- `display: block` is applied to override any odd `[hidden] { display: none }` in case of a normalise/reset file;
-- `contain-intrinsic-height` must be at least `1px`, as otherwise NVDA or the in-browser speech functionality will not announce the hidden content.
+```css
+.main-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 0.5rem;
 
-Compared to a regular accordion where you deliberately hide content and render it inaccessible, here, the mindset is the opposite.
+  background: var(--color-bg-subtle);
+  /* Adding a border provides a visual separator in forced-colors mode */
+  border-block-end: 1px solid var(--color-bg-subtle);
+  box-shadow: 0 0 4px 2px oklch(from currentcolor l c h / 0.25);
+}
+```
 
-- Content is accessible by default, albeit visually hidden;
-- it is accessible to screen readers without the need to toggle (I was able to verify this with recent versions of VoiceOver, NVDA and JAWS);
-- one can browser-search within the hidden content;
-- one can interact with interactive elements (links, buttons) within the hidden content and by adding a `focusin` event listener, you can even toggle the visibility state when a user focuses on such an item.
+The logo and navigation will sit on opposite sides of the header. We'll also add a border to help separate the header in forced-colors mode, where a user's chosen color settings replace many page colors.
 
-Below is a snippet that implements this experiment. It is simplified to leave only the relevant parts in, including a minimum bit of JavaScript to make the toggle work both on `click` (on the button), on `beforematch` and on `focusin`.
+Use Flexbox to lay out the links in a row. `flex-wrap: wrap` is the fallback: if the links do not fit, they move onto another line instead of being hidden or overflowing.
 
-<p class="codepen" data-height="420" data-pen-title="Hidden until-found in use as an accordion" data-version="2" data-default-tab="result" data-slug-hash="QwpBwLm" data-user="roye7777777" style="height: 420px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid; margin: 1em 0; padding: 1em;">
-  <span>See the Pen <a href="https://codepen.io/editor/roye7777777/pen/01a16504-de67-7157-bcc0-376e510e2a12">
-  Hidden until-found in use as an accordion</a> by Roy (<a href="https://codepen.io/roye7777777">@roye7777777</a>)
-  on <a href="https://codepen.io">CodePen</a>.</span>
-</p>
-<script async src="https://public.codepenassets.com/embed/index.js"></script>
+```css
+.main-header nav {
+  ul {
+    display: flex;
+    flex-wrap: wrap; /* The ultimate fallback */
+  }
+}
+```
 
-There is much to think of here, but there are a few things I want to mention.
+## Add a popover button
 
-The toggle button is still present, even when the visually hidden content is accessible to screen readers. It will still toggle the visibility. For screen reader users, this makes no difference, since all content is readily available to them. To then still find a button that suggests an element is still collapsed, while it actually is not, is wrong and one reason not to use this altogether. You could try to hide the button from screen reader users, but there is not much you can do, really. Applying `aria-hidden="true"` onto a button is wrong as hiding a focusable element from assistive technology is an accessibility failure in itself.
+Now add a button to open and close the navigation popover. The button's SVG icon has a title element that is linked with the SVG via `aria-labelledby` to ensure it is accessible to assistive technologies.
 
-Also: what would happen if you use a screen reader in combination with a magnifier? Content could probably be announced, but the user would not be able to see where this text is coming from, since it is visually hidden. Although it is not uncommon to see this in practice (particularly in these 'read more' articles), it is potentially confusing. 
+```html
+<header class="main-header">
+  <img class="logo" src="logo.png" alt="Site name" />
+  <nav aria-label="Main">
+    <button popovertarget="main-nav" popovertargetaction="toggle">
+      <svg
+        class="hamburger"
+        xmlns="http://www.w3.org/2000/svg"
+        width="32"
+        height="32"
+        viewBox="0 0 256 256"
+        aria-labelledby="menu"
+      >
+        <title id="menu">Menu</title>
+        ...
+      </svg>
+    </button>
+    <ul id="main-nav" popover>
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Page 1</a></li>
+      <li><a href="#">Page 2</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+```
 
+This is the complete markup, replacing the simpler example from the first section. The button controls the list by its `id`. The list becomes a popover, so the browser can show it when the button is activated.
 
-## Final notes on reader mode
+At this point, the button is always visible and the links are hidden by the browser's default popover styles. Next, we'll restore the wide layout: hide the button and show the links as a row.
 
-There's one more thing I mentioned earlier in this article that I want to discuss, and it is the `Hidden` state. 
+The `display: flex` declaration overrides the hidden default for the popover list. The other declarations reset some of the browser's default popover styles.
 
-Browsers have a reader mode functionality these days, and their intention is to make content-heavy articles easier to read with less noise. Those who have been testing with this know that reader mode in each browser behaves differently. Each browser engine has a different implementation of this non-standardised concept, and their specific rules and guidelines are often undocumented. Unlike `print` or `noscript`, there is not something like a media query to override a certain undesired state within reader mode and I suppose this restrictiveness is intentional to keep it as clean as possible (read: to prevent developers spamming reader mode with noise anyway).
+```css
+.main-header nav {
+  button {
+    display: none;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap; /* The ultimate fallback */
 
-Rules of thumb for reader mode are generally: let the HTML be semantically correct, have enough content for reader mode to become active, and most importantly in this context: **any hidden content will stay hidden**. Any element with the `hidden` attribute set, even with `until-found` as its value and even when overridden with `display: block`, will always be hidden in reader mode.
+    /* reset popover styles */
+    position: unset;
+    border: none;
+    background: none;
+  }
+}
+```
 
-To me, when using specifically `hidden="until-found"` and `<details>`, this principle feels wrong. I expect content in `hidden="until-found"` and `<details>` to be _visible_ in reader mode. Yes, these elements are hidden, but they all can natively become visible and that ability, together with this special so-called `Hidden Until Found` state, has been implemented in browsers for a reason after all! Why would in a group of `<details>` all `<details>` be hidden except for the first as it contains an `open` attribute? I hope this behaviour will change in browsers in the future, or at least there will be an option where one can express a desire to show a collapsible element in reader mode.
+Next we could add the mobile layout and wrap it all in feature and container queries to toggle the layout, but I personally prefer to set a single custom property and use it to control the layout. That way, you only need to check all of the conditions in one place and have a simple style query to switch between the mobile and wide layouts wherever you need it.
 
-So, important to remember here is this: if you were to use `hidden="until-found"` in a content-heavy article, you deny users the ability to read all content in reader mode. There is no way to work around this without resorting to duplicating content and rendering it invisible differently by means of `opacity: 0`, clipping, positioning it out of view or whatever nonsense, as then this duplicated content is semantically _not_ hidden. Now _that_ is hell!
+So first, we'll use an `@supports` rule that checks for popover support. Then we'll use a `@container` query to check that the header is narrower than `60ch` and that CSS style queries are available. Here, `60ch` is simply the width that fits this example's content. Choose a breakpoint that works for your own content and design; the right value depends on what you're laying out.
+
+```css
+.main-header {
+  --show-mobile-nav: false;
+  container: header / inline-size;
+
+  nav {
+    @supports selector(:popover-open) and (inset-block-start: anchor(end)) {
+      @container header (inline-size < 60ch) and style(--show-mobile-nav: false) {
+        --show-mobile-nav: true;
+      }
+    }
+  }
+}
+```
+
+Now that we've set the condition, we can use a single style query to apply the compact navigation styles. We call this the “mobile” layout in the CSS variable, but the query responds to the header's width, not the device or viewport.
+
+## Style the compact navigation
+
+When the header is narrow, show the button and style the list as a popover. CSS anchor positioning places the popover relative to the header: its top edge starts at the bottom of the header, and its inline end aligns with the header's inline end (the right edge in left-to-right text, and the left edge in right-to-left text). The background, border, and link padding make the navigation easier to distinguish and use.
+
+```css
+.main-header {
+  anchor-name: --nav-header;
+
+  nav {
+    @container style(--show-mobile-nav: true) {
+      button {
+        display: revert;
+      }
+
+      [popover] {
+        display: revert;
+        position: absolute;
+        position-anchor: --nav-header;
+        inset-inline-start: unset;
+        inset-inline-end: anchor(end);
+        inset-block-start: anchor(end);
+        inset-block-end: 0;
+        block-size: auto;
+        /* Make sure the popover background is not transparent */
+        background: var(--color-bg-subtle);
+        /* Adding a border provides a visual separator in forced-colors mode */
+        border-inline-start: 1px solid var(--color-bg-subtle);
+
+        a {
+          display: block;
+          padding-block: 0.5em;
+          padding-inline: 1.5em;
+        }
+      }
+    }
+  }
+}
+```
+
+That's it! We now have a responsive header navigation for wide and narrow containers. The links remain available in browsers that do not support the features used for the compact navigation.
+
+### Supporting browsers without style queries
+
+Style queries are a recent addition to CSS (Baseline newly available 2026). In browsers that don't support them, the compact layout won't be applied, so the links remain visible and can wrap as needed.
+
+If you need to support browsers without style queries, you can omit the style query and apply the compact styles directly inside the popover support and container-width conditions, as shown below. This is more verbose because both conditions need to wrap the compact styles, but browsers that support popovers and size container queries can still use the compact layout. Browsers that lack those features retain the always-visible navigation.
+
+```css
+.main-header {
+  container: header / inline-size;
+
+  nav {
+    @supports selector(:popover-open) and (inset-block-start: anchor(end)) {
+      @container header (inline-size < 60ch) {
+        button {
+          display: revert;
+        }
+
+        [popover] {
+          display: revert;
+          position: absolute;
+          position-anchor: --nav-header;
+          inset-inline-start: unset;
+          inset-inline-end: anchor(end);
+          inset-block-start: anchor(end);
+          inset-block-end: 0;
+          block-size: auto;
+          /* Make sure the popover background is not transparent */
+          background: var(--color-bg-subtle);
+          /* Adding a border provides a visual separator in forced-colors mode */
+          border-inline-start: 1px solid var(--color-bg-subtle);
+          box-shadow: 0 6px 4px 2px oklch(from currentcolor l c h / 0.25);
+
+          a {
+            display: block;
+            padding-block: 0.5em;
+            padding-inline: 1.5em;
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## Optional: Add some animations
+
+The navigation works without animation. If you'd like, add these styles to animate the button and popover.
+
+First, turn the hamburger icon into a close icon while the popover is open. The SVG in the [CodePen](https://codepen.io/editor/th3s4mur41/pen/01a116cf-9b21-7d44-a370-b568033f4db1) has four lines: two overlap in the middle. Rotate those middle lines to make a cross, and shrink the top and bottom lines until they disappear.
+
+The icon animation is unlikely to cause a problem, but since it is purely aesthetic, it can safely be disabled when the user has requested reduced motion. This respects the system setting that reduces or removes animation.
+
+```css
+.hamburger line {
+  transform-origin: center;
+}
+nav:has(:popover-open) .hamburger {
+  & line:nth-of-type(1) {
+    transform: rotate(45deg);
+  }
+  & line:nth-of-type(2) {
+    transform: rotate(-45deg);
+  }
+  & line:nth-of-type(n + 3) {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hamburger line {
+    transition: transform 0.2s ease-out;
+  }
+}
+```
+
+We can also animate the popover as it opens and closes, again only when the user has not requested reduced motion. The `scaleX()` transform makes the popover grow when it opens and shrink when it closes. Because a popover switches between being displayed and hidden, the transition also needs to include `display` and `overlay` with `allow-discrete`. The `@starting-style` rule sets the popover's starting appearance when it opens.
+
+One detail: the CSS so far uses logical properties, which adapt to left-to-right and right-to-left languages. The transform does not know which direction the text uses, so set the transform origin with a custom property. This makes the popover grow from the edge nearest the page edge in either direction.
+
+```css
+html {
+  --dir-origin: 1;
+  :dir(rtl) {
+    --dir-origin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @container style(--show-mobile-nav: true) {
+    nav {
+      [popover] {
+        transform: scaleX(0);
+        /* Make the popover grow from the outer edge in both text directions. */
+        transform-origin: calc(100% * var(--dir-origin));
+        transition:
+          transform,
+          display allow-discrete,
+          overlay allow-discrete;
+        transition-duration: 0.3s;
+
+        &:popover-open {
+          transform: scaleX(1);
+
+          @starting-style {
+            transform: scaleX(0);
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## Conclusion
+
+This is one way to build an accessible header navigation that adapts to the space available, without JavaScript. You still need to choose a width in the container query to switch between the wide and compact layouts. Treat `60ch` as a starting point and adjust it until the links fit comfortably in your design.
+
+If you want the switch to happen exactly when the links stop fitting, JavaScript could measure the navigation and the space available, then update the custom property. That is outside the scope of this post.

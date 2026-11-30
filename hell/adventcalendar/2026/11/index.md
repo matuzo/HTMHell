@@ -5,7 +5,7 @@ author_bio: "Kate lives on a steady diet of bad pop culture, kitschy ephemera, a
 date: 2026-12-11
 intro: "<p>You don't have to know the latest framework, language, vibe code, or whatever it is people are telling you to do. Let's remember how to code from a time when it was HTML 2.0 or nothing.</p>"
 image: "advent26_11"
-active: true
+active: false
 author_links:
   - label: "Website"
     url: "https://www.katebolin.com"

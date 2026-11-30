@@ -9,7 +9,7 @@ author_links:
     link_label: "Website"
 intro: "<p>Stop wasting mobile bandwidth! Conditionally load images using CSS, the HTML picture element, or native lazy loading.</p>"
 image: "advent26_21"
-active: true
+active: false
 ---
 
 In a design I worked on, the hero section featured two images arranged in an asymmetric grid ([preview](./sample-layout.png)). On mobile, stacking both images pushed the actual content too far down, so we showed only one. The second image wasn't purely decorative, but it wasn't worth downloading on a phone either.

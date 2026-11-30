@@ -9,7 +9,7 @@ author_links:
     link_label: "Website"
 intro: "<p>Your browser has downloaded the same copy of jQuery a thousand times since 2021. One new HTML attribute, part of the proposed Cross-Origin Storage API, could finally make it stop.</p>"
 image: "advent26_1"
-active: true
+active: false
 ---
 Remember the "good old days" when we were all told to [use a CDN](https://web.archive.org/web/20130414101422/https://developer.yahoo.com/blogs/ydn/high-performance-sites-rule-2-content-delivery-network-7173.html) and to [agree on the same CDN URLs](https://web.archive.org/web/20081211172457/https://encosia.com/2008/12/10/3-reasons-why-you-should-let-google-host-jquery-for-you/) for maximum performance due to HTTP cache hits?
 
