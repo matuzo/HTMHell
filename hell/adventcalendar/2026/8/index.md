@@ -80,7 +80,7 @@ canvas.onpaint = () => {
 - `drawable` marks an element that you can draw independently.
 - `drawElementImage()` paints that element's pixels into the canvas. In 2D, it also keeps the DOM geometry in sync with where you drew it, so clicks, focus, and hit testing land in the right place.
 
-The `<form>` is still a `<form>`. It's in the accessibility tree. <kbd>Tab</kbd> moves focus into it. Autofill fills it. <kbd>Ctrl</kbd>+<kbd>F</kbd> highlights "puppy" *in the canvas*. Translate translates it. DevTools inspects it.
+The `<form>` is still a `<form>`. It's in the accessibility tree. <kbd>Tab</kbd> moves focus into it. Autofill fills it. <kbd>Ctrl</kbd>+<kbd>F</kbd> highlights "puppy" *in the canvas*. Translate translates it. DevTools inspects it. CSS styles it, so your wishlist can be responsive, zoom-friendly, and even follow forced colors mode.
 
 And because these are still canvas pixels, you can do what canvas does best: run them through **WebGL or WebGPU shaders**, wrap them around 3D meshes, melt them, shatter them, or hang them on a cloth that waves in the wind. In 3D you calculate the transform yourself and tell the browser where the element ended up:
 
@@ -118,7 +118,7 @@ HTML-in-Canvas removes the trade-off. Shaders on real text. Real forms inside 3D
 
 ## Hypothesis 2: Developers like to work smart, not hard
 
-Developers didn't skip canvas accessibility because they *didn't care*. They skipped it because canvas made it *absurdly hard*. The built-in way was "fallback content": child elements between the `<canvas>` tags that the browser never draws but that assistive technology can read. That means building a second, invisible version of your UI and keeping it in sync with every pixel you paint. The numbers show how that went. Chrome's public usage counters, [quoted in the explainer's GitHub discussions](https://github.com/WICG/html-in-canvas/issues/11#issuecomment-3505140115), show `<canvas>` on about **45%** of page loads, but only about **0.4%** of page loads put *any* HTML between the `<canvas>` tags.
+Developers didn't skip canvas accessibility because they *didn't care*. They skipped it because canvas made it *absurdly hard*. The built-in way was "fallback content": child elements between the `<canvas>` tags that the browser never draws but that assistive technology can read. That means building a second, invisible version of your UI and keeping it in sync with every pixel you paint. The numbers show how that went. Chrome's public usage counters, [quoted in the explainer's GitHub discussions](https://github.com/WICG/html-in-canvas/issues/11#issuecomment-3505140115), show `<canvas>` on about **45%** of page loads, but only about **0.4%** of page loads put *any* HTML between the `<canvas>` tags. The 45% likely includes lots of invisible canvases that scripts create behind the scenes, like WordPress checking emoji support, fingerprinting, and ads, which never need fallback content. Still, the gap is striking.
 
 HTML-in-Canvas makes the right thing the easy thing: you write HTML, and the browser does the rest. Developers may not star a repo *for accessibility*, but they love it when the platform does the hard work for them.
 
@@ -128,7 +128,7 @@ This is the one I keep coming back to.
 
 Look at what's dominated web development conversations over the last couple of years: making sites "agent-ready", exposing tools to AI agents, structuring content so it can be consumed by models, generating whole interfaces with a prompt. There's an endless stream of talks, guides, and checklists about making the web more **agentic**.
 
-This work is genuinely useful, I'm not here to dunk on it (and HTML-in-Canvas content is still in the DOM, so crawlers and agents can now read the HTML drawn into the canvas, too). But HTML-in-Canvas isn't *about* agents. It doesn't make anything faster for a bot. Its whole point is to make something **delightful for a human**: a form that waves, a button that wobbles, a 3D scene you want to show a friend. In the same year that agent APIs dominated the conversation, this human-first API drew a comparable wave of attention. Maybe *because* it's for humans.
+This work is genuinely useful; I'm not here to dunk on it (and HTML-in-Canvas content is still in the DOM, so crawlers and agents can now read the HTML drawn into the canvas, too). But HTML-in-Canvas isn't *about* agents. It doesn't make anything faster for a bot. Its whole point is to make something **delightful for a human**: a form that waves, a button that wobbles, a 3D scene you want to show a friend. In the same year that agent APIs dominated the conversation, this human-first API drew a comparable wave of attention. Maybe *because* it's for humans.
 
 I read that as a signal. Under all the "make your site machine-readable" hype, there's a large, loud community that still wants the **weird, expressive, and fun web**. And the best part is that this time, the fun parts don't have to come at the cost of the people who use screen readers, translation, or keyboard navigation.
 
@@ -138,9 +138,9 @@ The shaders won the audience's hearts. But go back to the [very first version of
 
 > *"The current status quo is that it's impossible for developers to 'do the right thing', i.e., text in 3D contexts — for example — is currently always inaccessible. This API would allow developers to do the right thing."*
 
-That's the problem behind the numbers from earlier. With `<canvas>` on about 45% of page loads and fallback content on only about 0.4%, canvas has effectively been an accessibility black hole.
+That's the problem behind the numbers from earlier. Even if many of those canvases are invisible helpers, the tiny share of pages with fallback content suggests that developers often skip the chore of building an accessible fallback for the canvases people actually see.
 
-Accessibility didn't just motivate the API. It **reshaped** it, in public. Accessibility experts raised concerns [within the first month](https://github.com/WICG/html-in-canvas/issues/11), and in the middle of the origin trial, [pointing out](https://github.com/WICG/html-in-canvas/issues/134), for example, that drawing only *direct* children of `<canvas>` would force authors to flatten their markup. That 36-comment discussion is why the API now has the `drawable` attribute, which lets you draw any descendant and keep the semantic structure around it, and why each drawn element's on-screen position is passed to the accessibility tree (see the explainer's [Accessibility section](https://github.com/WICG/html-in-canvas#accessibility)).
+Accessibility didn't just motivate the API. It **reshaped** it, in public. Accessibility experts raised concerns [within the first month](https://github.com/WICG/html-in-canvas/issues/11), and again in the middle of the origin trial, [pointing out](https://github.com/WICG/html-in-canvas/issues/134), for example, that drawing only *direct* children of `<canvas>` would force authors to flatten their markup. That 36-comment discussion is why the API now has the `drawable` attribute, which lets you draw any descendant and keep the semantic structure around it, and why each drawn element's on-screen position is passed to the accessibility tree (see the explainer's [Accessibility section](https://github.com/WICG/html-in-canvas#accessibility)).
 
 So the semantic version of my Santa letter isn't a workaround. It's the design:
 
@@ -190,12 +190,13 @@ Here are some other cursed-but-legal things you can do:
 
 To keep this honest:
 
-- **Browser support.** HTML-in-Canvas shipped in Chromium-based browsers. Use feature detection and a fallback (static rendering, overlays, or a library) for other browsers. The API is in Stage 3 in the [WICG](https://github.com/WICG/html-in-canvas), meaning that the API shape is approved.
-- **Undrawn content is still content.** Everything inside `<canvas content="drawable">` is in the accessibility tree, even what you never draw. Hide stale views, closed panels, and leftovers with `hidden`, `inert`, or `aria-hidden="true"`, or remove them from the DOM.
+- **Browser support.** HTML-in-Canvas shipped in Chromium-based browsers. Use feature detection and a fallback (static rendering, overlays, or a library) for other browsers. The API is at [Stage 3 (Committed)](https://whatwg.org/stages) in the [WHATWG process](https://github.com/whatwg/html/issues/10650), meaning that the API shape is approved.
+- **Undrawn content is still content.** Everything inside `<canvas content="drawable">` is in the accessibility tree, even what you never draw. Hide stale views, closed panels, and leftovers with `hidden` or `inert`, or remove them from the DOM.
 - **3D needs your help.** In 2D, drawing an element updates its on-screen position automatically. In WebGL and WebGPU, the browser can't know where your texture ended up, so call `updateElementGeometry()` to [synchronize the DOM and the pixels](https://developer.chrome.com/docs/web-platform/html-in-canvas/concepts?hl=en#geometry).
 - **No support for non-linear transformations (yet).** Shaders can bend your HTML any way you like, but hit testing only follows linear transforms, so clicks won't track text wrapped around a sphere.
 - **Main thread only (for now).** There's no support for [threaded animations](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/CSS_JavaScript_animation_performance#off_main_thread_animation) yet, so your scene is tied to main-thread performance.
 - **Some content stays blank.** For privacy, the browser doesn't paint cross-origin images and iframes into the canvas, or private details like visited links.
+- **No video captions.** Captions and video controls [aren't painted](https://github.com/WICG/html-in-canvas#read-back-allowed-rendering) into the canvas, so a video run through a shader loses its captions. Provide them some other way, for example as drawable HTML text next to the video.
 - **Motion.** Wobbly, shattering UIs are fun until they make someone sick. Respect [`prefers-reduced-motion`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion).
 
 ## Conclusion
