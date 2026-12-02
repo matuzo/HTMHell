@@ -10,7 +10,7 @@ author_links:
   - label: "Bluesky"
     url: "https://bsky.app/profile/krisztinazavecz.com"
     link_label: "Krisztina Závecz on Bluesky"
-image: "advent26_1"
+image: "advent26_12"
 intro: "HTML tables might be a hard nut to crack. You may be tempted to reach for CSS grid instead. But are they really interchangeable in terms of styling options, responsivity and accessibility?"
 active: false
 ---

@@ -8,7 +8,7 @@ author_links:
     url: "https://p11e.dev/"
     link_label: "Website"
 intro: "<p>SVG maps: can you make them accessible? How far can we go?</p>"
-image: "advent26_1"
+image: "advent26_13"
 active: false
 ---
 

@@ -8,7 +8,7 @@ author_links:
     url: "https://front-end.social/@hmig"
     link_label: "Website"
 intro: "<p>Short introductory text</p>"
-image: "advent26_1"
+image: "advent26_24"
 active: false
 ---
 Some text.

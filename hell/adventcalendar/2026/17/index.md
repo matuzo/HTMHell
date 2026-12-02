@@ -1,572 +1,185 @@
 ---
-title: "Making complex numerical tables accessible in HTML"
-author: "Renato Mancuso"
-author_bio: "Renato Mancuso is a Senior Software Engineer at the Bank of Italy."
+title: "[Tap tap] Uhm... is this thing on?"
+author: "Nadja Zollo"
+author_bio: "Nadja (she/her) is a frontend developer from Germany. She usually has more browser tabs open than she can keep track of."
 date: 2026-12-17
 author_links:
-  - label: "Personal website"
-    url: "https://renatomancuso.com/"
-    link_label: "renatomancuso.com"
-  - label: "Mastodon"
-    url: "https://mstdn.social/@renatius"
-    link_label: "@renatius@mstdn.social"
-  - label: "Bluesky"
-    url: "https://bsky.app/profile/renatius.bsky.social"
-    link_label: "@renatius.bsky.social"
-  - label: "E-Mail"
-    url: "mailto:rmancuso969@gmail.com"
-    link_label: "rmancuso969 at gmail.com"
-intro: "<p>Is it feasible to write complex numerical tables in HTML that are compatible with screen readers while preserving their distinctive visual presentation?</p>"
-image: "advent26_1"
+  - label: "Nadja on LinkedIn"
+    url: "https://www.linkedin.com/in/nadja-zollo/"
+    link_label: "nadja-zollo"
+intro: "<p>Nadja shares how chasing a silent speech recognition bug in Safari on iOS unexpectedly led her to the Web Audio API.</p>"
+image: "advent26_17"
 active: false
 ---
+In web development, as in most of life, there's rarely just one way to get the result you want. Sometimes that's overwhelming. How do you know which path to pick? The upside of having options is that you can try different approaches and see what sticks. The best part is discovering an option you didn't even know existed.
 
-Is it feasible to write complex numerical tables in HTML that are compatible with screen readers while preserving their distinctive visual presentation?
+This happened to me earlier this year when I was working on an AI-assisted tutoring web application. For the conversation with the AI assistant, the web app provides a chat component which, in addition to text input, also supports voice input. We use the [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) and the [SpeechRecognition interface](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) to transcribe speech-to-text and send the user's message to the backend. The backend uses [Server-Sent Events (SSE)](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events) to stream the AI response to the frontend. This response includes text chunks and base64-encoded audio chunks.
 
-The majority of complex numerical tables can be made accessible through the integration of semantic HTML with server-side and client-side processing via JavaScript.
+<p class="highlight"><strong>Note:</strong> At the time of writing, <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition#browser_compatibility"> Browser compatibility of the <code>SpeechRecognition</code> interface</a> is still limited. Until recently, Firefox, for example, didn't support it at all and it's only been available since Firefox 160 (Desktop). Safari provides it prefixed as <code>webkitSpeechRecognition</code>.</p>
 
-## What are numerical tables?
+To play the audio, I went with the most obvious - and for a long time I thought my one and only - option, the [HTMLAudioElement interface](https://developer.mozilla.org/en-US/docs/Web/API/HTMLAudioElement): create an audio element, take the `data:` URLs of the streamed audio chunks as source, and play them in order.
 
-A numerical table is a table used for displaying quantitative data (aka numbers).
+So far, so good. But soon enough, I ran into problems in Safari on iOS when speech recognition stopped working after the audio finished. In Safari on desktop and in Chrome, however, I did not observe this kind of behavior. As this issue affected a key feature and prevented users from having a smooth chat experience (on our primary target device, of all things), I had to come up with a solution.
 
-Numerical tables are common in accounting, finance, official government reports, and academic papers.
+## Hello? Testing... testing...
+Finding a solution meant figuring out what was going on first. But the lack of error messages made troubleshooting quite challenging. Not to mention setting up a seamless debugging workflow between an iPad and your local development environment (but that's a story for another day).
 
-They display complex visual layouts, and because these are hard to accommodate within responsive pages they rarely appear in HTML.
+### Notetaking
+The issue occurred after every audio playback → speech recognition cycle, so it was reliably reproducible in Safari on iOS, whether the web app was launched in standalone mode or within the standard Safari browser. I had two test devices, one iPad running on iOS version `18.7.3` and one on version `26.2`. This led to the following observations:
+- Initially, speech recognition worked flawlessly.
+- After the audio finished playing the AI response, starting a new speech recognition would not capture any further speech input.
+- The microphone icon appeared in the status bar (indicating that permission to use the mic was still granted).
+- Even though the microphone seemed to be active, no transcription popped up.
+- Reloading the page/app after each audio playback helped temporarily.
+- It also helped to wait at least 10 seconds before starting the next speech recognition session. And well, that's quite a long wait...
 
-They are also known for being hard, if not impossible, to code for accessibility.
 
-This is unfortunate because in many instances they remain the sole method used for conveying essential information and statistics.
+### Debugging (sort of)
+To investigate the issue, I tested in an isolated environment with a minimum reproducible example stripped down to the core interfaces `SpeechRecognition` and `HTMLAudioElement`. The example followed a simple approach to start speech recognition and play simulated audio responses. The goal was to comprehensively log events and examine states and transitions. Basically, `console.log` ALL THE THINGS (if you know, you know 🥲). But no luck. There were no error messages, exceptions, or state indicators to help identify the root cause. It was more of a silent failure and the fact that everything worked again after waiting long enough suggested that there was some timing or resource conflict going on.
 
-## Simple and complex numerical tables
+By then, I had already searched half the internet, hoping Stack Overflow would come to the rescue. No agents, just me, my browser tabs, and an incredibly patient coworker who put up with my constant muttering. Eventually, I came across an issue in the repository for the Web Speech API spec: [Why is SpeechRecognition not working correctly in Safari?](https://github.com/WebAudio/web-speech-api/issues/96) It was from 2021, and no one had replied to it. The description matched what I had observed so closely that I posted a comment. To my surprise and delight, I got a response from one of the repo's contributors on the very same day. However, since it was the repo of the Web Speech API _specification document_ and not of its implementation, there wasn't much that they could do except point me to the official bug tracker. To them, it sounded like an implementation bug. Welp. But as frustrating as it was, I kind of felt relieved. My code was not the problem and I could stop chasing a bug that I could not fix myself. Now what? 
 
-We define a simple numerical table as a table that has one header row (the first row) and one header column (the first column) and that contains a single unlabelled group of data rows. In simple numerical tables the data rows are flat. Which means that there are no hierarchical relationships between them.
 
-<figure>
-<img src="figure0a.png" alt="screenshot of Table a4.1, Styled HTML"/>
-<figcaption>Example of simple numerical table. The first row contains the column headers: "EUROPEAN REGIONS (NUTS2)", "2007-2013", "2014-2018", etc. The row headers are placed in the first column: “Piedmont”, “Lombardy”, “Veneto”, and so on.
-The data rows are flat. The "core" of the table is a dense matrix of numerical values. The first three lines of the table caption contain the table identifier (Table a4.1), the table title (Population balance of similar European areas), and the units of measurement (annual averages, balances per thousand inhabitans).</figcaption>
-</figure>
+## Sidestepping
+Early on, while searching for a solution to get `SpeechRecognition` and `HTMLAudioElement` working together, the [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API) kept popping up in my search results. Stack Overflow threads, Mozilla Developer Network (MDN) documentation, GitHub issues. Intrigued (or even more confused), I'd occasionally click through and start reading, only to bounce off because it sounded... just a little too much.
 
-Complex numerical tables are conversely tables that present **one or more** of the following features:
+From MDN on [target audience](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API#web_audio_api_target_audience): <q>The Web Audio API can seem intimidating to those that aren't familiar with audio or music terms, and as it incorporates a great deal of functionality it can prove difficult to get started if you are a developer.</q>
 
-- Column headers organised over multiple rows (hierarchical column headers)
-- Hierarchical relationships within data rows (hierarchical row headers)
-- Data rows organised in multiple groups, each with its own label
+So when my initial approach hit a wall, I wondered, "What if I just gave it a try?". Besides, Web Audio API features are widely supported across browsers, including Safari on iOS. And since I didn't need complex audio filters for creative effects, I could skip some of the scarier-sounding parts like _BiquadFilterNode_ or _ConvolverNode_. I went ahead, adapted my debug example and swapped out the `HTMLAudioElement` interface for Web Audio API features.
 
-<figure>
-<img src="figure0b.png" alt="screenshot of Table a6.13, Styled HTML"/>
-<figcaption>Example of complex numerical table. The column headers span the first two rows. The table body is organised in two groups of rows labelled "Tuscany" and "Italy". Hierarchical relationships between data rows are suggested via indentation.</figcaption>
-</figure>
 
-Coding simple numerical tables in HTML is relatively simple:
-they fall within what W3C calls [Tables with Two Headers](https://www.w3.org/WAI/tutorials/tables/two-headers/).
-
-With respect to accessibility what matters in simple numerical tables is coding their header cells using `th` elements with the correct scope attribute value set. Which is `scope=col` for column headers and `scope=row` for row headers.
-
-After having done that, when navigating the table using the screen reader commands for bidirectional table navigation (Ctrl+Alt+Arrow keys when using NVDA or JAWS), data cell values are announced together with the corresponding headers text.
-
-Which is what is needed for meaningfully consuming the data, as can be observed in this “[Using NVDA with tables](https://youtu.be/d-MBaU5d4Pk)” YouTube video by Pope Tech.
-
-Coding complex numerical tables for accessibility is not that straightforward though.
-
-Support for column headers organised over multiple rows (hierarchical column headers) is present in the latest versions (2026) of NVDA and JAWS, including support for header cells spanning multiple rows. But not every screen reader user relies on the newest releases of NVDA or JAWS.
-
-Support for `th` elements having `scope=rowgroup` for labelling `tbody` elements is scarce. Even when it is supported, it is not announced as expected when the `th` element is positioned in `colspan` across the top of the row group, as is typical in numerical tables.
-
-Finally, the [HTML standard](https://html.spec.whatwg.org/#tables) lacks guidance on encoding hierarchical relationships between rows in ordinary tables. As a result, screen readers offer no built-in support for hierarchical row headers in numerical tables.
-
-How should we ensure, then, that complex numerical tables coded in HTML are accessible to users relying on screen readers?
-
-## Setting up a strategy for screen reader accessibility of complex numerical tables
-
-The first thing to consider is how a screen reader should behave when processing these tables, especially when reading numerical cell values.
-
-It is worth noting that screen readers do not announce table structures, and that is what non-sighted users are accustomed to. Table header roles are not announced (though you can set up JAWS to use a different voice when reading their text). Likewise, entering and exiting `tbody`, `tfoot` and `thead` elements is not announced nor there are commands to enumerate them or jump to their beginning and end.
-
-Even with complex tables, therefore, reading a numerical cell requires hearing the matching header text together with the value.
-
-Thus, the first issue to address is: what constitutes meaningful text for hierarchical headers in complex tables?
-
-For column headers arranged hierarchically, the answer is clear: it is the text formed by joining the full hierarchy. Recent versions of JAWS (e.g. version 2026.2609.84) and NVDA (e.g. version 2026.1) follow this approach.
-
-For rows organised hierarchically, the solution must be consistent. Irrespective of whether the hierarchy is presented via indentation or alternative layouts, a mechanism must be provided for screen readers to read the combined hierarchy of row headers.
-
-Lastly, labels for groups of rows should be read as table captions are. That is their text together with something that alerts the user that they are not ordinary cell values nor row or column headers. And they should be announced only once, when entering the group of rows.
-
-Readers interested in reviewing the solutions described here may consult the complete statistical appendix from a real economy report rendered in HTML at the following address:
-
-[https://renatomancuso.com/htmhell2026/](https://renatomancuso.com/htmhell2026/).
-
-Every table included in this article originates from that source. To locate the table in the HTML version of the statistical appendix, look for the given table identifier, such as “Table a2.1”.
-
-Please note that, for the reasons discussed in this article, the HTML page source of the statistical appendix and what you see in the DOM — for example by using the Elements panel in Chrome DevTools — are different.
-
-The JavaScript code used for processing the HTML page source as described in this article can also be reviewed at that address.
-
-Let us now examine each case individually.
-
-## Making hierarchical column headers accessible
-
-If you are targeting only the latest versions of NVDA and JAWS - like the aforementioned versions 2026.1 of NVDA and 2026.2609.84 of JAWS - coding the table header using semantic HTML might be all that is needed to make hierarchical column headers accessible.
-
-Let’s take for example the table header shown in the following figure:
-
-<figure>
-<img src="figure1.png" alt="screenshot of the table header of Table a1.2, original PDF version. The column headers span the first two rows. The first row contains 4 header cells, with the fourth one spanning three columns. The first three column header cells span both rows. The second row contains the column headers for the last three columns."/>
-<figcaption>Hierarchical column headers (original PDF, Italian).</figcaption>
-</figure>
-
-To code it using semantic HTML, wrap the header rows in a `thead` element, use `th` elements for the header cells setting their `scope` attribute to `col`, and use the `colspan` and `rowspan` attributes for header cells spanning multiple columns and rows:
+### HTMLAudioElement vs. Web Audio API
+For comparison, let's first take a look at a simplified example of using a **HTMLAudioElement** to play audio. Here, we create a new audio object with the `Audio()` constructor and set the audio source. We also define a function that later can be used to start the playback when the play button is clicked:
 
 ```html
-<table>
-  <thead>
-     <tr>
-        <th scope="col" rowspan="2">BRANCHE</th>
-        <th scope="col" rowspan="2">Valori assoluti</th>
-        <th scope="col" rowspan="2">Quota %</th>
-        <th scope="col" colspan="3">
-	        Variazione percentuale sull'anno precedente
-        </th>
-     </tr>
-     <tr>
-        <th scope="col">2019</th>
-        <th scope="col">2020</th>
-        <th scope="col">2021</th>    
-     </tr>
-  </thead>
-  <tbody>
-     <!-- rows removed -->
-  </tbody>   
-</table>
+<button type="button" id="play-btn">Play Audio</button>
 ```
 
-In a few years, this approach will probably be sufficient for coding accessible hierarchical column headers.
+```js
+// Audio source as base64 encoded data URL
+const audioChunk = "data:audio/mpeg;base64,<data>";
 
-However, if you wish to support older versions of NVDA and JAWS — or any screen reader that can read simple numerical tables as demonstrated for NVDA in the video by Pope Tech — you need to convert this semantic HTML code into another form.
+const audio = new Audio();
+audio.src = audioChunk;
 
-There are two principal reasons.
-
-First, header cells spanning multiple rows confuse many screen readers, leading data cells to be linked with the wrong header cells.
-
-Second, many screen readers link data cells only to the column header in the final, bottom-most table header row; ancestor column headers are ignored.
-
-To overcome these limitations we must therefore:
-- avoid using header cells spanning multiple rows (step 1)
-- make sure the final header row includes, for every data column, a column header cell containing the full text that we want the screen reader to announce (step 2)
-
-Avoiding header cells spanning multiple rows is straightforward: add as many cells in the rows below as needed and remove the `rowspan` attribute from the original cell.
-
-The header text must then be moved to the generated bottom-most header cell to prevent empty column header cells in the last header row.
-
-Let’s view it in code. This is the semantic HTML we start from (which is the English translation of the table header we saw before):
-
-```html
-<table>
-  <thead>
-     <tr>
-        <th scope="col" rowspan="2">BRANCH</th>
-        <th scope="col" rowspan="2">Absolute values</th>
-        <th scope="col" rowspan="2">Share %</th>
-        <th scope="col" colspan="3">
-	        Percentage change over the previous year 
-        </th>
-     </tr>
-     <tr>
-        <th scope="col">2019</th>
-        <th scope="col">2020</th>
-        <th scope="col">2021</th>    
-     </tr>
-  </thead>
-  <tbody>
-     <!-- rows removed -->
-  </tbody>   
-</table>
-```
-
-This is how we need to transform it to remove header cells in `rowspan` (step 1):
-
-```html
-<table>
-  <thead>
-     <tr>
-        <th></th>
-        <th></th>
-        <th></th>
-        <th scope="col" colspan="3">
-	        Percentage change over the previous year
-        </th>
-     </tr>
-     <tr>
-        <th scope="col">BRANCH</th>
-        <th scope="col">Absolute values</th>
-        <th scope="col">Share %</th>
-        <th scope="col">2019</th>
-        <th scope="col">2020</th>
-        <th scope="col">2021</th>    
-     </tr>
-  </thead>
-  <tbody>
-     <!-- rows removed -->
-  </tbody>   
-</table>
-```
-
-This is a transformation that we might code in JavaScript and perform on the client browser. But it is more convenient doing it server-side, as performing it client-side will likely cause a large [Cumulative Layout Shift](https://web.dev/articles/cls).
-
-This transformation carries an additional cost though, as column headers intended for print are typically arranged from top to bottom whereas our converted HTML version is now laid out from bottom to top.
-
-The two figures below show the difference in visual arrangement between the original PDF table (in Italian) and its HTML version (translated into English):
-
-<figure>
-<img src="figure1.png" alt="screenshot of table header of Table a1.2, original PDF. The column headers span the first two rows. The first row contains 4 header cells, with the fourth one spanning three columns. The first three column header cells span both rows. The second row contains the column headers for the last three columns."/>
-<figcaption>Hierarchical column headers (original PDF, Italian)</figcaption>
-</figure>
-
-<figure>
-<img src="figure2.png" alt="screenshot of table header from Table a1.2, styled HTML. The column headers span the first two rows. The first row contains 4 header cells: the first 3 are blank; the fourth header cell spans three columns. The second row contains 6 column headers, one per column."/>
-<figcaption>Hierarchical column headers (HTML version, English translation)</figcaption>
-</figure>
-
-However, although the headers’ visual alignment varies between the two versions, the visually perceived hierarchy remains unchanged.
-
-The next step (step 2) is to silence all header rows **but the bottom-most one** by marking them with `aria-hidden="true"` and prepend ancestor header text in headers cells of the bottom-most header row.
-
-To maintain the visual layout, we silence the original header text by putting it inside a span with aria-hidden=“true”, while placing the new header text into a `span` element hidden to sighted users but perceivable by screen readers. Hiding content to visual users can be achieved, for example, by [using a suitable css class on the `span` element to visually hide it](https://www.a11yproject.com/posts/how-to-hide-content/).
-
-From the screen reader’s viewpoint, the table header now consists of a single row — as it was the case with simple numerical tables — and reading the data cells produces a header announcement corresponding to the text obtained by concatenating the full hierarchy of the column headers standing above them.
-
-Except that, this time, concatenating header text was done by our JavaScript code and did not depend on the user's screen reader capabilities.
-
-Let’s view this in code. What follows is the final markup our JavaScript code must generate to ensure that a screen reader announces the complete hierarchy of column headers text while reading data cells (step 2):
-
-```html
-<table>
-  <thead>
-     <tr aria-hidden="true">
-        <th></th>
-        <th></th>
-        <th></th>
-        <th scope="col" colspan="3">
-	        Percentage change over the previous year
-        </th>
-     </tr>
-     <tr>
-        <th scope="col">BRANCH</th>
-        <th scope="col">Absolute values</th>
-        <th scope="col">Share %</th>
-        <th scope="col">
-           <span class="visually-hidden">
-              Percentage change over the previous year, 2019
-           </span>
-           <span aria-hidden="true">2019</span>
-        </th>
-        <th scope="col">
-           <span class="visually-hidden">
-              Percentage change over the previous year, 2020
-           </span>
-           <span aria-hidden="true">2020</span>
-        </th>
-        <th scope="col">
-           <span class="visually-hidden">
-              Percentage change over the previous year, 2021
-           </span>
-           <span aria-hidden="true">2021</span>
-        </th>    
-     </tr>
-  </thead>
-  <tbody>
-     <!-- rows removed -->
-  </tbody>   
-</table>
-```
-
-Just a brief note. When I say our JavaScript code must generate a given target HTML, what I really mean is that it should manipulate the DOM tree in such a way that the final DOM elements match those that would be created by parsing the target HTML.
-
-With the exception of step 1 manipulations, all other references to JavaScript in this article assume that these DOM manipulations are performed at page load in the client browser.
-
-## Making hierarchical relationships between data rows accessible
-
-Let’s now examine the case of hierarchical relationships between data rows.
-
-These relationships are frequently — though not invariably — shown by indenting the related row headers, as illustrated in the figure below:
-
-<figure>
-<img src="figure3.png" alt="screenshot of Table a5.5 (HTML version). The first column contain the following row headers: Public administration (not indented); Financial and insurance companies (not indented); Non-financial private sector (not indented); Companies (indented by 1 space); Medium-large (indented by 2 spaces); Small (indented by 2 spaces); of which producing families (indented by 3 spaces); Consumer families (indented by 1 space); Total (not indented)."/>
-<figcaption>Hierarchical relationships between data rows represented by visual indentation</figcaption>
-</figure>
-
-Translating these layouts to HTML involves two separate issues.
-
-The first is visual. In non-web documents, indentation comes from inserting spaces before the header text. This fails during HTML conversion because leading spaces are normally removed during rendering, so the indentation disappears.
-
-The second issue concerns accessibility. Even if we compel the display of these blank characters, an accessibility problem would arise because the parent–child relationship would be conveyed solely through presentation.
-
-To create visual indentation for headers in the HTML version, we might use padding instead. We can apply a custom attribute on the matching row element to show the desired indent level, taking an integer for that amount.
-
-If we choose to name this attribute `data-indent-level`, these are the declarations we might apply within our CSS:
-
-```css
-tbody {
-
-    tr[data-indent-level="1"] th:first-child {
-        padding-left: .75rem;
-    }
-
-    tr[data-indent-level="2"] th:first-child {
-        padding-left: 1.5rem;
-    }
-
-    tr[data-indent-level="3"] th:first-child {
-        padding-left: 2.25rem;
-    }
-
-    tr[data-indent-level="4"] th:first-child {
-        padding-left: 3rem;
-    }
-
-    tr[data-indent-level="5"] th:first-child {
-        padding-left: 3.75rem;
-    }
-
-    tr[data-indent-level="6"] th:first-child {
-        padding-left: 4.5rem;
-    }
-
+// Must be triggered by a user interaction (autoplay policy),
+// otherwise play() rejects with a NotAllowedError.
+async function playAudio() {
+  try {
+    await audio.play();
+  } catch (error) {
+    console.error("Audio playback failed: ", error);
+  }
 }
+
+const playButton = document.getElementById("play-btn");
+playButton.addEventListener("click", playAudio);
 ```
 
-Although we applied the attribute to indent headers visually, noting the row’s indentation level means the hierarchy can now be determined programmatically.
+Here's a working demo on CodePen: [SpeechRecognition & HTMLAudioElement](https://codepen.io/editor/zollillo/pen/01a19df7-045a-7361-8abc-1e62d9089e70?tab=%2Findex.html%7C%2Fscript.js&orientation=left&panel=false&show=split).
 
-This is because the parent of a line with a `data-indent-level` greater than zero is the first line we encounter, scanning backwards through the list of rows of the same `tbody` element, whose `data-indent-level` attribute has a lower value than that of the starting row (or where the data-indent-level attribute is missing).
+When using the **Web Audio API**, everything happens in an `AudioContext`. Inside this context, we now need to create and connect different audio nodes to build an _audio graph_, the main concept of the Web Audio API. Nodes come in roughly three kinds: sources (input), nodes that modify the audio, and the destination (output). Once connected, _source_ → _modification_ → _destination_ represent an audio graph:
 
-We can now expose the hierarchy to screen readers by rewriting the row headers text, following the same method applied to hierarchical column headers.
+```js
+// Initialize the audio context
+const audioContext = new AudioContext();
 
-To understand why this step is necessary, imagine what is heard when the process is skipped. Suppose we use a screen reader to scan the data cells in the second column. When moving from the third to the fourth data row, we need the screen reader to state “Non-financial private sector, Companies” rather than only “Companies”. Without hearing the parent row header, users cannot tell that “Companies” is a subcategory of “Non-financial private sector”.
+// Volume control (modification node)
+const gainNode = audioContext.createGain();
 
-For the same reason, when we reach the data cell in the eighth row, we must hear “Non-financial private sector, Consumer families” rather than just “Consumer families”. Otherwise, it is hard to see that “Consumer families” directly follows “Non-financial private sector” five lines above, and that it is not a sibling of the preceding row labelled “of which: producing families”.
+// We can use audioContext.destination to get an
+// AudioDestinationNode out of the box.
+// That's our output, e.g. speakers (destination node)
+gainNode.connect(audioContext.destination);
 
-To summarise, we code the row headers of the table above as follows:
+// At this point, we are here: modification -> destination
+```
+
+We created a single audio context and a gain node that is wired to the speakers. Ideally, you do this only once, on page load or when the component mounts and then reuse your `AudioContext` object. Due to browsers' autoplay policies, an audio context created on page load usually starts in a `suspended` state, i.e. it is currently paused. To unpause it, you can call its `resume()` method, which we will discuss again below when everything gets connected. Alternatively, you can create the audio context on the first user interaction, then it will start in the `running` state.
+
+Setting up the source node takes a bit more work. Unlike HTMLAudioElement, the Web Audio API requires some data preparation. Which or how many steps are needed depends on the input type and some inputs need no preparation at all. We wrap that in a function which we can call later:
+
+```js
+async function playAudio() {
+  // Audio source as base64 encoded data URL
+  const audioChunk = "data:audio/mpeg;base64,<data>";
+
+  // Convert base64 to ArrayBuffer
+  const base64Audio = audioChunk.split(",")[1];
+  const binaryString = atob(base64Audio);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+
+  // Decode raw bytes to audio samples
+  const audioBuffer = await audioContext.decodeAudioData(bytes.buffer);
+
+  // Create the source node
+  const source = audioContext.createBufferSource();
+  source.buffer = audioBuffer;
+  // and connect it to the gain node
+  source.connect(gainNode);
+
+  // Now we have our graph: source -> modification -> destination
+
+  // Play
+  source.start();
+}
+
+```
+This function covers the basic flow for a single audio chunk: prepare the data, create a source node, connect it to the graph, and start playback. However, if we call `playAudio()` now, we won't necessarily hear anything. Let's see why.
+
+
+#### Audio Control: `autoplay` and `resume()`
+Browsers do not allow websites to play sound whenever they want. According to their _autoplay (blocking) policies_ (e.g. from [WebKit](https://webkit.org/blog/7734/auto-play-policy-changes-for-macos/), [Google Chrome](https://developer.chrome.com/blog/autoplay/) or [Firefox](https://hacks.mozilla.org/2019/02/firefox-66-to-block-automatically-playing-audible-video-and-audio/)), audio may only start when a user has interacted with the page, such as by tapping or clicking. Otherwise, playback will be blocked.
+
+Sound that starts out of nowhere isn't just annoying. For people who use a screen reader or have difficulty concentrating, it's a real accessibility issue, as it limits their ability to use the site and [success criterion 1.4.2 Audio Control](https://www.w3.org/TR/WCAG22/#audio-control) of the [Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/TR/WCAG22/)  applies to it.
+
+With `HTMLAudioElement`, a blocked `play()` call causes a `NotAllowedError`. The Web Audio API handles it differently. As mentioned above, if the `AudioContext` is created without user interaction, e.g. on page load, it starts in the `suspended` state. We can connect nodes and call `start()`, but nothing will happen until the context is running. To get it running, we need to call `resume()` after a user interaction.
+
+Now we can plug it all in:
 
 ```html
-	<tbody>
-		<!-- initial rows removed -->
-		<tr>
-		  <th scope="row">Non-financial private sector</th>
-		</tr>
-		<tr data-indent-level="1">
-			<th scope="row">Companies</th>
-		</tr>
-		<tr data-indent-level="2">
-			<th scope="row">Medium-large</th>
-		</tr>
-		<tr data-indent-level="2">
-			<th scope="row">Small</th>
-		</tr>
-		<tr data-indent-level="3">
-			<th scope="row">of which: producing families</th>
-		</tr>
-		<tr data-indent-level="1">
-			<th scope="row">Consumer families</th>
-		</tr>
-		<!-- final rows removed -->
-	</tbody>
+<button type="button" id="play-btn">Play Audio</button>
 ```
 
-We need to reshape this into the following form:
-
-```html
-	<tbody>
-		<!-- initial rows removed -->
-		<tr>
-		  <th scope="row">Non-financial private sector</th>
-		</tr>
-		<tr data-indent-level="1">
-			<th scope="row">
-			   <div class="visually-hidden">
-				   Non-financial private sector,
-			   </div>
-			   Companies
-		   </th>
-		</tr>
-		<tr data-indent-level="2">
-			<th scope="row">
-			   <div class="visually-hidden">
-				   Non-financial private sector, Companies,
-			   </div>
-				Medium-large
-			</th>
-		</tr>
-		<tr data-indent-level="2">
-			<th scope="row">
-			   <div class="visually-hidden">
-				   Non-financial private sector, Companies,
-			   </div>
-				Small
-			</th>
-		</tr>
-		<tr data-indent-level="3">
-			<th scope="row">
-			   <div class="visually-hidden">
-				   Non-financial private sector, Companies, Small,
-			   </div>
-			   of which: producing families
-			</th>
-		</tr>
-		<tr data-indent-level="1">
-			<th scope="row">
-			   <div class="visually-hidden">
-				   Non-financial private sector,
-			   </div>
-				Consumer families
-			</th>
-		</tr>
-		<!-- final rows removed -->
-	</tbody>
+```js
+const playButton = document.getElementById("play-btn");
+playButton.addEventListener("click", async () => {
+  try {
+    if (audioContext.state === "suspended") {
+      await audioContext.resume();
+    }
+    await playAudio();
+  } catch(error) {
+    console.error("Audio playback failed:", error);
+  }
+});
 ```
+In Safari on iOS, context state can also change to `interrupted`, e.g. after a phone call or when switching tabs or apps. So it's worth checking this state, too.
 
-Why not use `aria-level` or the `id` and `headers` attributes?
-
-`aria-level` behaviour deviates from our intent, since we seek to replicate how data cells are read in simple tables extended to complex ones.
-
-By using `id` and `headers` we can achieve something close to what we want. But we would have to use the `id` and `headers` solution for all row and column headers and for each data cell. Which means that writing and maintaining the HTML table code would be a nightmare. Furthermore, not all screen readers support `id` and `headers` or handle them in the same way.
-
-## Handling multiple groups of rows and row group labels
-
-In complex numerical tables, rows are often arranged in multiple groups, with each group introduced by a distinct label. The following figure shows an example:
-
-<figure>
-<img src="figure4.png" alt="screenshot of Table a6.7"/>
-<figcaption>Complex numerical table with two groups of rows and group labels - “By Mission” and “By type of actuator subject” - centred above data cells</figcaption>
-</figure>
-
-Centring the label of the group above the data cells is not the only choice. For example, the label could align left while the data rows are indented. Or, the label might align left and have a bold weight while the data rows are unindented and normal weight. One way to separate these latter cases from genuine hierarchical headers is the lack of non-empty data cells in the row.
-
-<figure>
-<img src="figure5.png" alt="screenshot of Table a4.8. The data rows are organised into two groups, labelled 'Families with 1 member' and 'Families with 2 members'. The group label are bold and left aligned. The data rows appear left-aligned and in normal weight, indented by one space beneath the group label."
-/>
-<figcaption>Example of group labels left aligned with indented data rows</figcaption>
-</figure>
-
-The HTML Standard covers tables with multiple row groups (multiple `tbody` elements) and describes [how to code headers aligned with those groups](https://html.spec.whatwg.org/commit-snapshots/0e292f402d0c3dd17fe00c1bb2ef3a3c94cd8bce/#the-th-element) (please note that the link leads to the 20 November 2026 snapshot of the HTML Living Standard).
-
-Unfortunately, current support for `th` elements with `scope=rowgroup` placed in `colspan` above the data rows is inconsistent across products.
-
-Furthermore, apart from the most recent versions of NVDA, the observed behaviour differs from our goal: group labels should be announced only once upon entering the corresponding row group.
-
-Which seems to be what every screen reader does when it instead reads a data cell spanning the whole row.
-
-Consequently, as screen reader users are accustomed to not be alerted of table structural elements, a practical but likely disputed approach to meet our goal would be to code the label as a `td` element rather than as a `th` element.
-
-Alternatively, to better align with our strategy to use semantic HTML, we can code the label as a `th` element with `scope=rowgroup` and convert it to a `td` element once the page loads in the user’s browser.
-
-The initial code would therefore be this:
-
-```html
-   <table>
-	   <thead>
-		   <!-- table header rows removed -->
-	   </thead>
-
-	   <tbody>
-		   <tr>
-			   <th scope="rowgroup" colspan="7">
-				   By mission
-			   </th>
-		   </tr>
-		   <!-- data rows removed -->
-	   </tbody>
-
-	   <tbody>
-		   <tr>
-			   <th scope="rowgroup" colspan="7">
-				   By type of actuator subject
-			   </th>
-		   </tr>
-		   <!-- data rows removed -->
-	   </tbody>
-
-   </table>
-```
-
-And this is what it must be transformed into:
-
-```html
-   <table>
-	   <thead>
-		   <!-- table header rows removed -->
-	   </thead>
-
-	   <tbody>
-		   <tr>
-			   <td colspan="7">
-				   By mission
-			   </td>
-		   </tr>
-		   <!-- data rows removed -->
-	   </tbody>
-
-	   <tbody>
-		   <tr>
-			   <td colspan="7">
-				   By type of actuator subject
-			   </td>
-		   </tr>
-		   <!-- data rows removed -->
-	   </tbody>
-
-   </table>
-```
-
-This approach works only for row groups that are not nested. When row groups are nested — and some authors do arrange them this way — a practical alternative is to handle the group labels as in the hierarchical row headers scenario.
+You can view all running together on CodePen: [SpeechRecognition & Web Audio API](https://codepen.io/editor/zollillo/pen/01a1b6ec-59d1-715c-b45d-83c32a291b33?tab=%2Findex.html%7C%2Fscript.js&orientation=left&panel=false&show=split).
 
 
-## Handling numerical ranges and missing values
+## Oh, it's working!
+Et voilà, a bit of fiddling later, the audio was playing. Most importantly, in Safari on iOS the audio playback → speech recognition cycle worked, too! Playing the audio and speech recognition no longer got in each other's way. And not only did the debug example work with the Web Audio API approach: after everything was finally implemented and pushed, the real application with the actual user and data flow did too. Sure, it's more code than before and it takes a few extra steps, but the chat component has been running reliably for over eight months now, and I'd call that a success.
 
-The occurrences discussed in this last section are not limited to tables, though they arise often in numerical tables. Therefore, managing them correctly matters for the general accessibility of such tables.
+If you want to dig deeper into the Web Audio API, grab one of those homemade Christmas cookies (or two ☺️) and head over to MDN's guide [Using the Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API). It's a great resource with links to a lot of (live) examples! And if you are curious about speech recognition, then MDN also provides a guide on [Using the Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API/Using_the_Web_Speech_API).
 
-When writing numerical ranges, avoid shortening them. Screen readers interpret 2021-2022 correctly, whereas 2021-22 may be read as ‘2021 minus 22’.
 
-Missing values should be stated explicitly. Economics and statistics papers often sort them into distinct categories, each expressed in a different manner.
+## Check, one, two
+Do you remember the GitHub issue I mentioned earlier? Over the past few months it has come up quite often, with several developers describing similar symptoms when using speech recognition. The WebKit bug tracker documents closely related audio session problems with speech recognition (e.g. [#317741](https://bugs.webkit.org/show_bug.cgi?id=317741), [#317747](https://bugs.webkit.org/show_bug.cgi?id=317747), [#321436](https://bugs.webkit.org/show_bug.cgi?id=321436)), and at least one of them has a fix that landed in Safari 27. (Kudos to everyone involved! 👏)
 
-For example:
+I re-tested on my test device, now updated to iPadOS 27.2, and sadly the problem was still there. Out of curiosity, I then also tried my personal iPad, an old one that can't update past iPadOS 17.7.11. No sign of the issue there at all. So either the fix doesn't cover my case or something else is going on. I really can't tell why using the Web Audio API avoids this issue. All I can say is that it does.
 
-| representation | meaning                                                  |
-|:---------------|:---------------------------------------------------------|
-| –              | the phenomenon does not exist                            |
-| ....           | the phenomenon exists but its value is not known         |
-| ..             | the value is nil or less than half the final digit shown |
-| ::             | not statistically significant                            |
-| ()             | provisional                                              |
+## Wrapping up
+I started this post by saying the best part of having options is discovering one you didn't know existed. For me, that was the Web Audio API. Of course, I had seen it before, but I just never had a use case for it. 
 
-As screen readers generally omit punctuation, hidden text should be employed to enhance each instance. For example, when ‘–’ appears as a data cell value, enclose the value in a `span` with `aria-hidden="true"` and add a visually hidden `div` with the corresponding meaning text so that the cell is read as ‘the phenomenon does not exist’.
+There is this quote from MDN's [Using the Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API) guide: 
+<q>The Web Audio API does not replace the `<audio>` media element, but rather complements it, just like `<canvas>` coexists alongside the `<img>` element. Your use case will determine what tools you use to implement audio. If you want to control playback of an audio track, the `<audio>` media element provides a better, quicker solution than the Web Audio API. If you want to carry out more complex audio processing, as well as playback, the Web Audio API provides much more power and control.</q>
 
-## Screen reader/browser/OS
+In theory, my use case (play some audio chunks) was a perfect fit for the good old audio element. In practice, a bug made the call. I'm actually quite happy about it. Now I know there is another tool in the box.
 
-The solutions presented in this article have been tested primarily under Windows 11 with JAWS and NVDA.
-
-A few tests have also been performed under macOS with VoiceOver.
-
-No tests have been performed with Windows Narrator.
-
-The main screen reader/browser/OS combinations used were the following ones:
-
-### JAWS
-- JAWS (2025.2508), Edge and Chrome, Windows 11
-- JAWS (2026.2609.84), Edge, Windows 11
-
-### NVDA
-- NVDA (2025), Firefox, Windows 11
-- NVDA (2026.1), Firefox, Windows 11
-
-### VoiceOver
-- VoiceOver, Safari, macOS Monterey (12.7.6)
-- VoiceOver, Safari, macOS Golden Gate (27.2.1)
-
-## Further reading
-
-- [Penn State University - Tables](https://accessibility.psu.edu/tables/)
-- [HTML Living Standard - Tabular data](https://html.spec.whatwg.org/multipage/tables.html#tables)
-- [Tables with Two Headers (part of WAI Table Tutorials)](https://www.w3.org/WAI/tutorials/tables/two-headers/)
-- [Design Better Data Tables](https://medium.com/mission-log/design-better-data-tables-430a30a00d8c)
-- [Screen Reader HTML Support - td element (TetraLogical)](https://tetralogical.github.io/screen-reader-HTML-support/lookup/lookup.html#td)
+## Acknowledgements
+A big thank you for letting me be a part of this year's HTMHell Advent Calendar! Thanks so much to [Manuel Matuzović](https://matuzo.at/) and [Marco Hengstenberg](https://marco-hengstenberg.de/) for reading my drafts and helping me improve this post, and for all the work you put into this. And thank you to everyone in the web dev and accessibility community sharing their knowledge, thoughts, and stories, whether in this Advent calendar or out there in the wild. You make the web a better, more inclusive place, and I keep learning so much from all of you! 💜
