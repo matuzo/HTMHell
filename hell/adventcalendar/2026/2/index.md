@@ -15,7 +15,7 @@ active: true
 ## Canvas, the Good, the Bad and the Inaccessible
 If you’re a parent (or primary school teacher) you’re probably familiar with Readingeggs. A colourful, engaging, learning to read program with ants that sing and dance. Activities range from tapping the correct letter, matching words with their pictures, reading books and answering quiz questions.
 
-Back when it was being developed it was using Flash, which supported that fun, interactive mix of animations and activities. With the decline of Flash, especially for iOS apps, in 2010, the team quickly converted the hundreds and possibly thousands of activities and videos onto Canvas, an HTML element that can support this functionality. With it you are free to draw, add images, animations, sound effects and interactive elements. If developed today a combination of native HTML and JavaScript would be used instead, but it was not an option at the time.
+Back when it was being developed it was using Flash, which supported that fun, interactive mix of animations and activities. With the decline of Flash, especially for iOS apps, in 2010, the team quickly converted the hundreds and possibly thousands of activities and videos onto Canvas, an HTML element that can support this functionality. With it you are free to draw, add images, animations, sound effects and interactive elements. 
 
 Canvas elements, however, are not accessible to keyboards and screen readers. They are treated as blank images and are commonly used to draw pictures and diagrams on the web. You can add a basic description in a similar way to alt text, but that just wasn’t going to cut it for such detailed activities.
 
@@ -33,7 +33,7 @@ Chrome is currently working on making this into a default [in-built browser feat
 </canvas>
 ```
 
-The alternative would have been to re-write all of the thousands of activities, that are being used world wide by millions of students in more modern HTML, CSS and JavaScript. Adding in fallback HTML was picked as a lower risk option, that could be released incrementally without disrupting any students from their learning.
+If developed today we may use that or even a combination of native HTML and JavaScript without canvas, but it was not an option at the time. Also, we would have to re-write all of the thousands of activities, that are being used world wide by millions of students in more modern HTML, CSS and JavaScript. Adding in fallback HTML was picked as a lower risk option, that could be released incrementally without disrupting any students from their learning.
 
 We set to work adding in fallback HTML to closely resemble what was on the screen. However these are not traditional web pages, and do not resemble them in any way. How to match the components to the closest HTML element that makes sense? How to fill in the gaps when that wasn’t possible?
 
@@ -50,11 +50,11 @@ We set to work adding in fallback HTML to closely resemble what was on the scree
 ## Demo
 [Lesson 3 Letter Grid](https://student-client.readingeggs.com/sample/lesson/3/7)
 
-![A screenshot of the Letter Grid activity in readingeggs. Showing a topbar with progress, lives and an audio button. The Letter grid is a 6 by 6 grid with a variety of letters. It has a second progress bar on the side with a number of stars.](../../../images/advent2026/2/letter-grid.png)
+![A screenshot of the Letter Grid activity in readingeggs. Showing a topbar with progress, lives and an audio button. The Letter grid is a 6 by 6 grid with a variety of letters. It has a second progress bar on the side with a number of stars.](letter-grid.png)
 
 ## The HTML
 ### Top Bar
-![A screenshot of the topbar with progress, lives and an audio button.](../../../images/advent2026/2/top-bar.png)
+![A screenshot of the topbar with progress, lives and an audio button.](top-bar.png)
 
 The top bar is a new addition to help improve the accessibility, by creating a consistent navigation area with consistent icons and buttons to help students figure out what to do. For example, in the letter grid activity demo, it has their progress, their “lives” and a replay instruction audio button. It can also have a speed toggle to slow down activities that are timing dependent.
 
@@ -73,13 +73,13 @@ The `<h1>` here is to give context to the activity, it shows visually on the pre
 
 Next we have the top bar header landmark element. There aren’t any words in the top bar as this lesson is designed for preschool children who won’t necessarily be able to read yet. So we needed to figure out written fallback HTML that would be easily understood when read out loud by a screen reader. Simply having it read out “2/2” or “A heart with two green squares” or “speaker icon” would not give useful information to the student. Thinking about the meaning we had a simple span for “Round 2 out of 2” as this would be read out at the top of each question. We added the `aria-live="polite"` to the life counter so it would be announced when a life was lost from an incorrect guess, as this could happen at any point.
 
-![A screenshot of the audio button with a custom keyboard focus outline.](../../../images/advent2026/2/focus-button.png)
+![A screenshot of the audio button with a custom keyboard focus outline.](focus-button.png)
 
 Finally a button that replays the instructions that were given on the introduction page. Helpful for many an impatient child who clicks play before finishing reading the instructions. As buttons are operable by the keyboard, this HTML was also linked to the Canvas object with JavaScript, so when the HTML button is in keyboard focus a custom focus outline appears around the Canvas object, in a similar way a real button would in the browser.
 
 ### The Activity
 
-![A screenshot of the first two rows of the letter grid.](../../../images/advent2026/2/letter-grid-two-rows.png)
+![A screenshot of the first two rows of the letter grid.](letter-grid-two-rows.png)
 
 Each activity starts the same way. With a named `<section>` to highlight this Canvas area as the activity itself, seperate to the top bar or any feedback HTML. This is followed by the activity instructions for the screen reader. These may be a bit more specific than what’s read out by the impatient-child button, for if the user is also hearing impaired this will allow them to use a braille reader to access the instructions, or for it to be read out more slowly using their preferred screen reader tool. Like the `<h1>` this does not match anything visual on the current page, but we can use the `aria-description` to give additional instructions to help sight-impaired students complete the activity.
 
@@ -105,7 +105,7 @@ For the Letter Grid activity, we chose to mark-up the letters as HTML buttons in
 
 Like the audio button in the top bar, custom focus styles were added to the letter buttons to make sure the keyboard focus was always visible:
 
-![A screenshot of a letter button with a custom keyboard focus outline.](../../../images/advent2026/2/focus-letter.png)
+![A screenshot of a letter button with a custom keyboard focus outline.](focus-letter.png)
 
 ### The Feedback
 If the child selects the wrong answer a “wrong” sound is played and the life counter goes down. In addition a hidden error message is read out, giving them more information like this (this could also be achieved by adding `role="status"`):
@@ -116,7 +116,7 @@ If the child selects the wrong answer a “wrong” sound is played and the life
 
 Lastly this activity has a track counter to show you how many letters you have left to find:
 
-![A screenshot of the star tracker chart. One is on and one is off](../../../images/advent2026/2/star-counter.png)
+![A screenshot of the star tracker chart. One is on and one is off](star-counter.png)
 
 One option here would be to have separate image tags for each star, but this was determined to be a bit challenging as the user would have to count them one by one. Instead we added in a description of what the images were conveying, which was how many letters they had found and how many they had left.
 
