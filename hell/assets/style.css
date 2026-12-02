@@ -1421,3 +1421,7 @@ p, pre, blockquote, .cp_embed_wrapper, .u-mb, table, .video, figure {
   font-size: 1.4rem;
   border-width: 0px;
 }
+
+dt {
+  font-weight: bold;
+}
