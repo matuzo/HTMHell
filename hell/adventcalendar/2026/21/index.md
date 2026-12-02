@@ -18,7 +18,7 @@ author_links:
     link_label: "/in/peterkroener"
 intro: "<p>A not-at-all-short primer on how to use some of the worst features of HTML to your advantage.</p>"
 image: "advent26_21"
-active: true
+active: false
 ---
 Web developers like to attack every problem with only the most powerful tool available. Left to their own devices, they'll sail to the grocery store in Ford-class aircraft carriers, and they would consider commuting to work in Saturn V moon rockets, if only hydrazine prices came down a little. But as reasonable professionals, they of course mitigate the impacts of their choices! Acknowledging that big tools are bigly complicated, today's developers offload the ever-more disorienting task of actually _building_ the usual amalgamations of React and TailwindCSS onto their AI boyfriends. This is, we are told, the way of the future.
 
