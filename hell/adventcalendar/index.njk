@@ -144,9 +144,9 @@ tags:
   </li>
 </ol>
 
-{#
+
 <script>
-  var opened = localStorage.getItem('html_opened25') ? JSON.parse(localStorage.getItem('html_opened25')) : [];
+  var opened = localStorage.getItem('html_opened26') ? JSON.parse(localStorage.getItem('html_opened26')) : [];
 
   setTimeout(() => {
     if (opened.length) {
@@ -163,14 +163,14 @@ tags:
       if (e.target.closest('li').dataset.day) {
         if (opened.indexOf(e.target.closest('li').dataset.day) < 0) {
           opened.push(e.target.closest('li').dataset.day)
-          localStorage.setItem('html_opened25', JSON.stringify(opened))
+          localStorage.setItem('html_opened26', JSON.stringify(opened))
         }
       }
     });
   }
   function lob(e){if(codes.push(e.key),codes.length>3&&(codes=codes.slice(1)),3===codes.length&&"6"===codes[0]&&"6"===codes[1]&&"6"===codes[2]){const e=document.createElement("link");e.href="https://fonts.googleapis.com/css2?family=Lobster&family=UnifrakturCook:wght@700&display=swap",e.rel="stylesheet",document.head.appendChild(e),document.body.classList.add("beauty"),document.removeEventListener("keydown",lob)}}var codes=[];document.addEventListener("keydown",lob);  
 </script>
-#}
+
 {# <p>Hello, my dear friends of high-quality markup!</p> #}
 {# 
 <p>
