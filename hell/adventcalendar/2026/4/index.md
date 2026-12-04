@@ -12,7 +12,7 @@ author_links:
     link_label: "zug.network/@sprintercity"
 intro: "<p>The new until-found value of the hidden attribute lets authors hide content while keeping it available to the user agent. An analysis of what it improves, its limitations and its issues, compared with several alternatives.</p>"
 image: "advent26_4"
-active: false
+active: true
 ---
 
 The `hidden` attribute has always been an odd way of hiding elements. It allows a developer to hide elements with HTML and this by itself has been a source of debate since it was introduced. [A couple of years ago, this attribute was already discussed over here](https://www.htmhell.dev/adventcalendar/2023/11/), but what has been predicted as the future has turned into a reality today.
