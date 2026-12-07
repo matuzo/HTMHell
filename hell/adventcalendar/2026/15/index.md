@@ -44,7 +44,7 @@ We define a simple numerical table as a table that has one header row (the first
 <figure>
 <img src="figure0a.png" alt="screenshot of Table a4.1, Styled HTML"/>
 <figcaption>Example of simple numerical table. The first row contains the column headers: "EUROPEAN REGIONS (NUTS2)", "2007-2013", "2014-2018", etc. The row headers are placed in the first column: “Piedmont”, “Lombardy”, “Veneto”, and so on.
-The data rows are flat. The "core" of the table is a dense matrix of numerical values. The first three lines of the table caption contain the table identifier (Table a4.1), the table title (Population balance of similar European areas), and the units of measurement (annual averages, balances per thousand inhabitans).</figcaption>
+The data rows are flat. The "core" of the table is a dense matrix of numerical values. The first three lines of the table caption contain the table identifier (Table a4.1), the table title (Population balance of comparable European areas), and the units of measurement (annual averages, balances per thousand inhabitans).</figcaption>
 </figure>
 
 Complex numerical tables are conversely tables that present **one or more** of the following features:
@@ -169,7 +169,7 @@ Let’s view it in code. This is the semantic HTML we start from (which is the E
         <th scope="col" rowspan="2">Absolute values</th>
         <th scope="col" rowspan="2">Share %</th>
         <th scope="col" colspan="3">
-	        Percentage change over the previous year 
+	        Annual percentage change 
         </th>
      </tr>
      <tr>
@@ -194,7 +194,7 @@ This is how we need to transform it to remove header cells in `rowspan` (step 1)
         <th></th>
         <th></th>
         <th scope="col" colspan="3">
-	        Percentage change over the previous year
+	        Annual percentage change
         </th>
      </tr>
      <tr>
@@ -248,7 +248,7 @@ Let’s view this in code. What follows is the final markup our JavaScript code 
         <th></th>
         <th></th>
         <th scope="col" colspan="3">
-	        Percentage change over the previous year
+	        Annual percentage change
         </th>
      </tr>
      <tr>
@@ -257,19 +257,19 @@ Let’s view this in code. What follows is the final markup our JavaScript code 
         <th scope="col">Share %</th>
         <th scope="col">
            <span class="visually-hidden">
-              Percentage change over the previous year, 2019
+              Annual percentage change, 2019
            </span>
            <span aria-hidden="true">2019</span>
         </th>
         <th scope="col">
            <span class="visually-hidden">
-              Percentage change over the previous year, 2020
+              Annual percentage change, 2020
            </span>
            <span aria-hidden="true">2020</span>
         </th>
         <th scope="col">
            <span class="visually-hidden">
-              Percentage change over the previous year, 2021
+              Annual percentage change, 2021
            </span>
            <span aria-hidden="true">2021</span>
         </th>    
@@ -284,7 +284,7 @@ Let’s view this in code. What follows is the final markup our JavaScript code 
 Just a brief note. When I say our JavaScript code must generate a given target HTML, what I really mean is that it should manipulate the DOM tree in such a way that the final DOM elements match those that would be created by parsing the target HTML.
 
 With the exception of step 1 manipulations, all other references to JavaScript in this article assume that these DOM manipulations are performed at page load in the client browser.
-
+  
 ## Making hierarchical relationships between data rows accessible
 
 Let’s now examine the case of hierarchical relationships between data rows.
@@ -292,7 +292,7 @@ Let’s now examine the case of hierarchical relationships between data rows.
 These relationships are frequently — though not invariably — shown by indenting the related row headers, as illustrated in the figure below:
 
 <figure>
-<img src="figure3.png" alt="screenshot of Table a5.5 (HTML version). The first column contain the following row headers: Public administration (not indented); Financial and insurance companies (not indented); Non-financial private sector (not indented); Companies (indented by 1 space); Medium-large (indented by 2 spaces); Small (indented by 2 spaces); of which producing families (indented by 3 spaces); Consumer families (indented by 1 space); Total (not indented)."/>
+<img src="figure3.png" alt="screenshot of Table a5.5 (HTML version). The first column contain the following row headers: General government (not indented); Financial and insurance corporations (not indented); Non-financial private sector (not indented); Companies (indented by 1 space); medium-large (indented by 2 spaces); small (indented by 2 spaces); of which producing households (indented by 3 spaces); Consumer households (indented by 1 space); Total (not indented)."/>
 <figcaption>Hierarchical relationships between data rows represented by visual indentation</figcaption>
 </figure>
 
@@ -344,7 +344,7 @@ We can now expose the hierarchy to screen readers by rewriting the row headers t
 
 To understand why this step is necessary, imagine what is heard when the process is skipped. Suppose we use a screen reader to scan the data cells in the second column. When moving from the third to the fourth data row, we need the screen reader to state “Non-financial private sector, Companies” rather than only “Companies”. Without hearing the parent row header, users cannot tell that “Companies” is a subcategory of “Non-financial private sector”.
 
-For the same reason, when we reach the data cell in the eighth row, we must hear “Non-financial private sector, Consumer families” rather than just “Consumer families”. Otherwise, it is hard to see that “Consumer families” directly follows “Non-financial private sector” five lines above, and that it is not a sibling of the preceding row labelled “of which: producing families”.
+For the same reason, when we reach the data cell in the eighth row, we must hear “Non-financial private sector, Consumer households” rather than just “Consumer households”. Otherwise, it is hard to see that “Consumer households” directly follows “Non-financial private sector” five lines above, and that it is not a sibling of the preceding row labelled “of which: producing households”.
 
 To summarise, we code the row headers of the table above as follows:
 
@@ -358,16 +358,16 @@ To summarise, we code the row headers of the table above as follows:
 			<th scope="row">Companies</th>
 		</tr>
 		<tr data-indent-level="2">
-			<th scope="row">Medium-large</th>
+			<th scope="row">medium-large</th>
 		</tr>
 		<tr data-indent-level="2">
-			<th scope="row">Small</th>
+			<th scope="row">small</th>
 		</tr>
 		<tr data-indent-level="3">
-			<th scope="row">of which: producing families</th>
+			<th scope="row">of which: producing households</th>
 		</tr>
 		<tr data-indent-level="1">
-			<th scope="row">Consumer families</th>
+			<th scope="row">Consumer households</th>
 		</tr>
 		<!-- final rows removed -->
 	</tbody>
@@ -394,7 +394,7 @@ We need to reshape this into the following form:
 			   <div class="visually-hidden">
 				   Non-financial private sector, Companies,
 			   </div>
-				Medium-large
+				medium-large
 			</th>
 		</tr>
 		<tr data-indent-level="2">
@@ -402,15 +402,15 @@ We need to reshape this into the following form:
 			   <div class="visually-hidden">
 				   Non-financial private sector, Companies,
 			   </div>
-				Small
+				small
 			</th>
 		</tr>
 		<tr data-indent-level="3">
 			<th scope="row">
 			   <div class="visually-hidden">
-				   Non-financial private sector, Companies, Small,
+				   Non-financial private sector, Companies, small,
 			   </div>
-			   of which: producing families
+			   of which: producing households
 			</th>
 		</tr>
 		<tr data-indent-level="1">
@@ -418,7 +418,7 @@ We need to reshape this into the following form:
 			   <div class="visually-hidden">
 				   Non-financial private sector,
 			   </div>
-				Consumer families
+				Consumer households
 			</th>
 		</tr>
 		<!-- final rows removed -->
@@ -437,13 +437,13 @@ In complex numerical tables, rows are often arranged in multiple groups, with ea
 
 <figure>
 <img src="figure4.png" alt="screenshot of Table a6.7"/>
-<figcaption>Complex numerical table with two groups of rows and group labels - “By Mission” and “By type of actuator subject” - centred above data cells</figcaption>
+<figcaption>Complex numerical table with two groups of rows and group labels - “By Mission” and “By type of implementing body” - centred above data cells</figcaption>
 </figure>
 
 Centring the label of the group above the data cells is not the only choice. For example, the label could align left while the data rows are indented. Or, the label might align left and have a bold weight while the data rows are unindented and normal weight. One way to separate these latter cases from genuine hierarchical headers is the lack of non-empty data cells in the row.
 
 <figure>
-<img src="figure5.png" alt="screenshot of Table a4.8. The data rows are organised into two groups, labelled 'Families with 1 member' and 'Families with 2 members'. The group label are bold and left aligned. The data rows appear left-aligned and in normal weight, indented by one space beneath the group label."
+<img src="figure5.png" alt="screenshot of Table a4.8. The data rows are organised into two groups, labelled '1-person households' and '2-person households'. The group label are bold and left aligned. The data rows appear left-aligned and in normal weight, indented by one space beneath the group label."
 />
 <figcaption>Example of group labels left aligned with indented data rows</figcaption>
 </figure>
@@ -480,7 +480,7 @@ The initial code would therefore be this:
 	   <tbody>
 		   <tr>
 			   <th scope="rowgroup" colspan="7">
-				   By type of actuator subject
+				   By type of implementing body
 			   </th>
 		   </tr>
 		   <!-- data rows removed -->
@@ -509,7 +509,7 @@ And this is what it must be transformed into:
 	   <tbody>
 		   <tr>
 			   <td colspan="7">
-				   By type of actuator subject
+				   By type of implementing body
 			   </td>
 		   </tr>
 		   <!-- data rows removed -->
