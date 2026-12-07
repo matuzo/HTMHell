@@ -9,7 +9,7 @@ author_links:
     link_label: "Website"
 intro: "<p>How to build an accessible accordion with minimal JavaScript</p>"
 image: "advent26_6"
-active: false
+active: active
 ---
 
 As a blind screen reader user and accessibility specialist, nothing gets under my skin quite like when I see no JavaScript components talked about like they're the greatest thing since sliced bread. While they may sound simple on the surface, they often use non-standard patterns and create accessibility barriers.

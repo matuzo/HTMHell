@@ -14,7 +14,7 @@ author_links:
     link_label: "ewewraw"
 intro: "<p>Canvas has always been HTMHell's blind spot: lots of pixels, no markup to roast. Why did an API that puts real, accessible HTML inside canvas go viral?</p>"
 image: "advent26_5"
-active: false
+active: true
 date: 2026-12-05
 ---
 In the history of HTMHell, 35 entries in the [Hell collection](https://www.htmhell.dev/) and about 130 Advent Calendar articles since 2021, the `<canvas>` element has never been roasted. Not once.

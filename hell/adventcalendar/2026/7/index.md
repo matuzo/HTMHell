@@ -12,7 +12,7 @@ author_links:
     link_label: "@th3s4mur41.me"
 intro: "<p>Build a responsive header navigation that keeps its links visible as a row by default and enhances them into a popover navigation when the header is narrow. This guide combines semantic HTML, the Popover API, and CSS container queries, with a fallback for browsers that lack popover support.</p>"
 image: "advent26_7"
-active: false
+active: true
 ---
 
 Imagine a header that keeps its navigation links in a clean row when there's room, then turns them into a compact navigation when the header gets narrow—all without JavaScript or duplicate markup. That's what we'll build: one semantic navigation enhanced with the Popover API and a CSS container query, so it adapts to the header's width whether it's in a full page or a narrow sidebar.
