@@ -87,7 +87,7 @@ The browser window doubles as the **viewport**, also known as the initial contai
 
 Before the iPhone, nobody tested their sites in widths less than 800 pixels wide, because _obviously_ everyone used a monitor of at least that size. In particular, CSS relative units, mostly % in those days, assumed a viewport of at least 800px.
 
-Fifteen years ago a mobile screen is a lot smaller than a desktop one. The largest were around 360px. Those narrow screens could do terrible things to websites if they'd copy desktop browser behaviour literally. CSS percentages, especially, would start to misfire. Mobile browser vendors had to find a solution to this problem.
+Fifteen years ago a mobile screen was a lot smaller than a desktop one. The largest were around 360px. Those narrow screens could do terrible things to websites if they'd copy desktop browser behaviour literally. CSS percentages, especially, would start to misfire. Mobile browser vendors had to find a solution to this problem.
 
 <figure>
 
