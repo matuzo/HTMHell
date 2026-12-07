@@ -1,5 +1,5 @@
 ---
-title: "Accessible interactive SVG map"
+title: "Accessible interactive SVG maps"
 author: "Pascal Cauhepe"
 author_bio: "Web developer for 15 years, now focused on digital accessibility: RGAA audits, accessible components, and tools. Based near Toulouse, France, and currently looking for my next role."
 date: 2026-12-13
