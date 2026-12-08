@@ -15,7 +15,7 @@ author_links:
     link_label: "@quirksmode"
 intro: "<p>It turns out initial-scale=1 is not necessary in meta viewport boilerplate. Why do we need a meta viewport boilerplate in the first place, and why does initial-scale belong there? And which class of errors did it inadvertently hide?</p>"
 image: "advent26_8"
-active: false
+active: true
 ---
 
 Back in September I noticed a [question by Declan Chidlow](https://front-end.social/@vale@fedi.vale.rocks/117199889590049689), who wondered if `initial-scale=1` is still necessary in meta viewport boilerplate - a question that turned out to be asked first by [our gracious host](https://matuzo.at/blog/2026/html-boilerplate#viewport-essential). Since I happen to be partly responsible for putting it in the boilerplate - dare I say it? - initially, my interest was piqued.
