@@ -4,9 +4,9 @@ author: "Thomas Steiner"
 author_bio: "Tom is a Developer Relations Engineer on the Google Chrome team."
 date: 2026-12-14
 author_links:
-  - label: "Site"
+  - label: "Website"
     url: "https://blog.tomayac.com"
-    link_label: "Website"
+    link_label: "blog.tomayac.com"
 intro: "<p>Your browser has downloaded the same copy of jQuery a thousand times since 2021. One new HTML attribute, part of the proposed Cross-Origin Storage API, could finally make it stop.</p>"
 image: "advent26_14"
 active: false

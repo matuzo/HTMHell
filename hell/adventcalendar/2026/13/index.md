@@ -4,9 +4,9 @@ author: "Pascal Cauhepe"
 author_bio: "Web developer for 15 years, now focused on digital accessibility: RGAA audits, accessible components, and tools. Based near Toulouse, France, and currently looking for my next role."
 date: 2026-12-13
 author_links:
-  - label: "Site"
+  - label: "Website"
     url: "https://p11e.dev/"
-    link_label: "Website"
+    link_label: "p11e.dev"
 intro: "<p>SVG maps: can you make them accessible? How far can we go?</p>"
 image: "advent26_13"
 active: false
