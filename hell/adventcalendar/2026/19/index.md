@@ -6,10 +6,10 @@ date: 2026-12-19
 author_links:
   - label: "Site"
     url: "https://kilianvalkhof.com"
-    link_label: "Website"
+    link_label: "kilianvalkhof.com"
   - label: "Polypane"
     url: "https://polypane.app"
-    link_label: "Polypane"
+    link_label: "polypane.app"
 intro: "<p>If you're reading this post, you are probably using `rem`s or `em`s to size your fonts. You do this because, when a user resizes their default font, your text will automatically scale to accommodate that.</p>"
 image: "advent26_19"
 active: false
