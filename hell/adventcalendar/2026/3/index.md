@@ -12,7 +12,7 @@ author_links:
     link_label: "@hm8128.me"
 intro: "<p>Japanese users often accidentally submit forms while typing. It's not only a Japanese problem: let's see why it happens and how to avoid it.</p>"
 image: "advent26_3"
-active: true
+active: false
 ---
 
 Many of us in Japan have accidentally submitted a form or a command by pressing Enter while typing. That's not a Japanese-specific problem: it can affect Chinese and Korean users as well.
