@@ -1,5 +1,5 @@
 ---
-title: "The unreasonable effectiveness of document.currentScript"
+title: "The unreasonable usefulness of document.currentScript"
 author: "Peter Kröner"
 author_bio: "Webdev trash panda, coding druid, developer relations engineer."
 date: 2026-12-21
@@ -26,7 +26,7 @@ But there does exist another way: a way to build dazzling hypertext experiences 
 
 ## You're holding script wrong
 
-When Brendan Eich came up with JavaScript, he was forced to split his attention between building his new programming language and hating the gays. The implementation of a proper DOM API thus fell beside the wayside, and we were left with `document.write()` instead:
+When Brendan Eich came up with JavaScript, he was forced to split his attention between building his new programming language and hating the gays. The implementation of a proper DOM API thus fell by the wayside, and we were left with `document.write()` instead:
 
 ```html
 <p>
@@ -44,23 +44,23 @@ When Brendan Eich came up with JavaScript, he was forced to split his attention 
 -->
 ```
 
-The HTML specifications [generously describe](https://html.spec.whatwg.org/#document.write()) `document.write()` and `document.writeln()` as having “very idiosyncratic behavior.” This largely comes down to the fact that both functions directly interact with the HTML parser as it is digesting the document containing the script. Every string fed into `document.write()` ends up as just another token in the HTML parser stream, with the idea being to construct entire web documents from JS as they load. In the paleoarchean period, when framesets ruled supreme, this was not the worst idea: store an application state object somewhere in the parent document and construct the frames client-side by passing state-dependent strings to `document.write()`. And thus the single-page application was born—built from `print()` equivalents and framesets, but perfectly functional.
+The HTML specifications [generously describe](<https://html.spec.whatwg.org/#document.write()>) `document.write()` and `document.writeln()` as having “very idiosyncratic behavior.” This largely comes down to the fact that both functions directly interact with the HTML parser as it is digesting the document containing the script. Every string fed into `document.write()` ends up as just another token in the HTML parser stream, with the idea being to construct entire web documents from JS as they load. In the paleoarchean period, when framesets ruled supreme, this was not the worst idea: store an application state object somewhere in the parent document and construct the frames client-side by passing state-dependent strings to `document.write()`. And thus the single-page application was born—built from `print()` equivalents and framesets, but perfectly functional.
 
-There is a cost to the quaint elegance in this pattern: to make it work, _every_ `<script>` has to interrupt the HTML parser. Since the browser can't _know_ that there is (presumably) no `document.write("<!--")` hiding in the latest React runtime, it has to treat every script with suspicion, letting it run to completion before loading the next. Consequently, speed freaks identify unadorned script tags in a document's `<head>` as a performance antipattern. The so-called “performance experts” instead advocate adding the `defer` attribute to scripts, making them run only after the page has fully loaded. Some even propagandize the use of `type="module"`, which not only unblocks the HTML parser but also runs JavaScript in a somewhat less flavorful mode.
+There is a cost to the quaint elegance in this pattern: to make it work, _every_ `<script>` has to interrupt the HTML parser. Since the browser can't _know_ that there is (presumably) no `document.write("<!--")` hiding in the latest React runtime, it has to treat every script with suspicion, letting it run to completion before attempting the next. Consequently, speed freaks identify unadorned script tags in a document's `<head>` as a performance antipattern. The so-called “performance experts” instead advocate adding the `defer` attribute to scripts, making them run only once the document is fully parsed. Some even propagandize the use of `type="module"`, which not only unblocks the HTML parser but also runs JavaScript in a somewhat less flavorful mode.
 
-To all this I say, “That's not _entirely_ wrong!” But learning from history includes taking what works and keep applying it to new scenarios. The old parser-pausing scripts can serve us well, even in 2026 and beyond. If you slap `type="module"` onto every `<script>` in your code base, then it's entirely possible that you're holding it wrong and leaving a lot on the table.
+To all this I say, “That's not _entirely_ wrong!” But learning from history includes taking what works and keeping on applying it to new scenarios. The old parser-pausing scripts can serve us well, even in 2026 and beyond. If you slap `type="module"` onto every `<script>` in your code base, then it's entirely possible that you're holding it wrong and leaving a lot on the table.
 
 ## Remember that you're here forever
 
 Browsers, like CSS files in enterprise projects, are append-only. New standards and features can be added, but backwards compatibility is a top priority. Every web engine's primary objective is to display web pages, and the sum of all web pages contains multitudes—from brand-spanking achievements in slop channeling to extremely Web 1.0 gif graveyards. And all of that _has_ to work in a modern browser, for which it has to support _every_ feature and API that ever existed. This is illustrated by the fact that one can still use arbitrary strings in `bgcolor` attributes to conjure up colors:
 
 ```html
-<body bgcolor="chucknorris">
+<body bgcolor="chucknorris"></body>
 ```
 
-Passing the name of yet another homophobic hackjob into the `bgcolor` html attribute famously results in a red background. This is due to the HTML standard not only requiring browsers to still support `bgcolor` (on `<table>`and `<body>`) but also specifying adherence to the [legacy color value algorithm](https://html.spec.whatwg.org/#colours). This unexploded ordenance from the first browser war turns `chucknorris` into `#CC0000` which, while not immediately useful, illustrates how browser features never really go away—and this includes the good/bad old parser-blocking vanilla `<script>` element. We can still stop the HTML parser dead in its tracks, which is occasionally (very occasionally) just what we need.
+Passing the name of yet another homophobic hackjob into the `bgcolor` html attribute famously results in a red background. This is due to the HTML standard not only requiring browsers to still support `bgcolor` (on `<table>` and `<body>`) but also specifying adherence to the [legacy color value algorithm](https://html.spec.whatwg.org/#colours). This unexploded ordnance from the first browser war turns `chucknorris` into `#C00000` which, while not immediately useful, illustrates how browser features never really go away—and this includes the good/bad old parser-blocking vanilla `<script>` element. We can still stop the HTML parser dead in its tracks, which is occasionally (very occasionally) just what we need.
 
-Non-module scripts in 2026 tap into the same source of power as they did in the 1990s. They interrupt the HTML parser and thus allow pre-`domcontentloaded` DOM manipulation on the fly. The truly deranged/dedicated may opt into also resurrecting `document.write()`, but this is not at all required; we can use today's DOM APIs in yesterday's scripts no problem, all thanks to `document.currentScript`. When a browser is processing a non-module script, `document.currentScript` points to the `<script>` element that hosts the relevant piece of code. At all other times, `document.currentScript` is `null`. As such, `document.currentScript` serves as the entry point into DOM operations without resorting to the barbarisms of `document.write()`, opening up quite a few use cases.
+Non-module scripts in 2026 tap into the same source of power as they did in the 1990s. They interrupt the HTML parser and thus allow pre-`DOMContentLoaded` DOM manipulation on the fly. The truly deranged/dedicated may opt into also resurrecting `document.write()`, but this is not at all required; we can use today's DOM APIs in yesterday's scripts no problem, all thanks to `document.currentScript`. When a browser is processing a non-module script, `document.currentScript` points to the `<script>` element that hosts the relevant piece of code. At all other times, `document.currentScript` is `null`. As such, `document.currentScript` serves as the entry point into DOM operations without resorting to the barbarisms of `document.write()`, opening up quite a few use cases.
 
 ## Use case 1: reusable, replicable non-components (jQuery plugin 2.0)
 
@@ -68,10 +68,10 @@ Suppose a web project needs an extremely one-off frontend feature: something lik
 
 ```html
 <figure class="show-only-one-of-the-below-images">
-  <img src="a.avif" alt="">
-  <img src="b.avif" alt="">
-  <img src="c.avif" alt="">
-  <img src="d.avif" alt="">
+  <img src="a.avif" alt="" />
+  <img src="b.avif" alt="" />
+  <img src="c.avif" alt="" />
+  <img src="d.avif" alt="" />
 </figure>
 ```
 
@@ -81,15 +81,15 @@ In a time before time, this kind of job would have been the purview of some sort
 
 ```html
 <figure class="show-only-one-of-the-below-images">
-  <img src="a.avif" alt="">
-  <img src="b.avif" alt="">
-  <img src="c.avif" alt="">
-  <img src="d.avif" alt="">
+  <img src="a.avif" alt="" />
+  <img src="b.avif" alt="" />
+  <img src="c.avif" alt="" />
+  <img src="d.avif" alt="" />
   <script>
     {
-      const images = document.currentScript.querySelector("img");
+      const images = document.currentScript.parentElement.querySelector("img");
       const visibleIdx = (images.length * Math.random()) | 0;
-      for (let i = 0; i < images.length) {
+      for (let i = 0; i < images.length; i++) {
         images[i].hidden = i !== visibleIdx;
       }
     }
@@ -101,10 +101,10 @@ Like _ye olde j-query scrippt_, the above pounds the DOM into shape with brute f
 
 ```html
 <figure>
-  <img src="a.avif" alt="">
-  <img src="b.avif" alt="">
-  <img src="c.avif" alt="">
-  <img src="d.avif" alt="">
+  <img src="a.avif" alt="" />
+  <img src="b.avif" alt="" />
+  <img src="c.avif" alt="" />
+  <img src="d.avif" alt="" />
   <script>
     {
       const images = document.currentScript.querySelector("img");
@@ -133,32 +133,36 @@ Components in their various incarnations are all overrated, since no one size fi
 
 ## Use case 2: non-FOUC dark mode settings (new rendering stage between SSR and CSR)
 
-Suppose a dark mode toggle UI exists on a web project, and the user's choice gets stored in local storage. This sounds like a reasonable setup, but there is an issue flickering in the dark mode: the user's choice needs to be retrieved and applied to the web page _as soon as possible_, lest the dreaded Flash Of Unstyled Content ruin our day. The very last thing we need in this situation is a module's leasurly loading and deferred execution; the `isDark` and `isLight` classes need to be on the `<body>` as soon as there is a `<body>`. This is precisely what a blocking script is good for:
+Suppose a dark mode toggle UI exists on a web project, and the user's choice gets stored in local storage. This sounds like a reasonable setup, but there is an issue flickering in the dark mode: the user's choice needs to be retrieved and applied to the web page _as soon as possible_, lest the dreaded Flash Of Unstyled Content ruin our day. The very last thing we need in this situation is a module's leisurely loading and deferred execution; the `isDark` and `isLight` classes need to be on the `<body>` as soon as there is a `<body>`. This is precisely what a blocking script is good for:
 
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width">
-  <title>Document</title>
-  <style>
-    body.isDark { background: #000; }
-    body.isLight { background: #FFF; }
-  </style>
-</head>
-<body>
-  <script>
-    // Block to keep the global scope clean
-    {
-      let mode = window.localStorage.getItem("mode");
-      // Only sets classes when the user has made an active choice
-      document.body.classList.toggle("isDark", mode === "dark");
-      document.body.classList.toggle("isLight", mode === "light");
-    }
-  </script>
-  <!-- exciting content -->
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Document</title>
+    <style>
+      body.isDark {
+        background: #000;
+      }
+      body.isLight {
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      // Block to keep the global scope clean
+      {
+        let mode = window.localStorage.getItem("mode");
+        // Only sets classes when the user has made an active choice
+        document.body.classList.toggle("isDark", mode === "dark");
+        document.body.classList.toggle("isLight", mode === "light");
+      }
+    </script>
+    <!-- exciting content -->
+  </body>
 </html>
 ```
 
@@ -171,8 +175,12 @@ The discerning reader may take issue with the absence of `document.currentScript
 <dark-mode-toggle mode="dark"></dark-mode-toggle>
 
 <style>
-  :root:has(dark-mode-toggle[mode="dark"]) { background: #000; }
-  :root:has(dark-mode-toggle[mode="light"]) { background: #FFF; }
+  :root:has(dark-mode-toggle[mode="dark"]) {
+    background: #000;
+  }
+  :root:has(dark-mode-toggle[mode="light"]) {
+    background: #fff;
+  }
 </style>
 ```
 
@@ -194,12 +202,16 @@ The component can provide the UI, write to local storage, and keep its `mode` at
 </script>
 
 <style>
-  :root:has(dark-mode-toggle[mode="dark"]) { background: #000; }
-  :root:has(dark-mode-toggle[mode="light"]) { background: #FFF; }
+  :root:has(dark-mode-toggle[mode="dark"]) {
+    background: #000;
+  }
+  :root:has(dark-mode-toggle[mode="light"]) {
+    background: #fff;
+  }
 </style>
 ```
 
-The web component initializes only after its implementation module has loaded and `DOMContentLoaded` has fired—far too late to set the `mode` attribute. But the tried-and-true blocking script runs not only at the right time but also has a pointer to the right place. The script, built as an addendum to the `<dark-mode-toggle>` element, navigates to `document.currentScript.previousElementSibling` to set the mode. That the web component is at this point neither initialized nor aware that a `mode` attribute is even supposed to exist is not relevant for the CSS to take effect. A possibly more clean approach nests the script inside the target element and sets it up to self-destruct after its work is done:
+The web component initializes only after its implementation module has loaded and just before `DOMContentLoaded` fires—far too late to set the `mode` attribute. But the tried-and-true blocking script runs not only at the right time but also has a pointer to the right place. The script, built as an addendum to the `<dark-mode-toggle>` element, navigates to `document.currentScript.previousElementSibling` to set the mode. That the web component is at this point neither initialized nor aware that a `mode` attribute is even supposed to exist is not relevant for the CSS to take effect. A possibly more clean approach nests the script inside the target element and sets it up to self-destruct after its work is done:
 
 ```html
 <script type="module" src="./dark-mode-toggle.js"></script>
@@ -209,10 +221,9 @@ The web component initializes only after its implementation module has loaded an
     {
       let mode = window.localStorage.getItem("mode");
       if (mode) {
-        document
-	      .currentScript
-	      .closest("dark-mode-toggle")
-	      ?.setAttribute("mode", mode);
+        document.currentScript
+          .closest("dark-mode-toggle")
+          ?.setAttribute("mode", mode);
       }
       document.currentScript.remove();
     }
@@ -220,8 +231,12 @@ The web component initializes only after its implementation module has loaded an
 </dark-mode-toggle>
 
 <style>
-  :root:has(dark-mode-toggle[mode="dark"]) { background: #000; }
-  :root:has(dark-mode-toggle[mode="light"]) { background: #FFF; }
+  :root:has(dark-mode-toggle[mode="dark"]) {
+    background: #000;
+  }
+  :root:has(dark-mode-toggle[mode="light"]) {
+    background: #fff;
+  }
 </style>
 ```
 
@@ -233,6 +248,6 @@ If there exists one thing that, god willing, someday brings down the entire tech
 
 - **Keep blocking scripts small and fast.** It is neat that we can interrupt the HTML parser, but this is the kind of spice that benefits from discerning use. Stick SSR'd data onto your components, set dynamically determined attributes, attach the odd event listener, but reconsider before going all in on blocking everything.
 - A rarely appreciated feature of non-module scripts is that they _can_ import ECMAScript modules using **dynamic `import()`.** Loading huge dependency trees in this manner does not get you much compared to going with a straight module from the start, but it is something to keep in mind.
-- Consider the performance implications of assembling HTML on the fly. Resources (images, scripts, etc.) added via JavaScript are invisible to the [browser's preload scanner](https://web.dev/articles/preload-scanner), which you may want to mitigate with `<link rel="preload">` - or, in case you intend to use `import()`, with `<link rel="modulepreload">`. The preload links can then, of course, be added in blocking scripts again.
+- Consider the performance implications of assembling HTML on the fly. Resources (images, scripts, etc.) added via JavaScript are invisible to the [browser's preload scanner](https://web.dev/articles/preload-scanner), which you may want to mitigate with `<link rel="preload">` —or, in case you intend to use `import()`, with `<link rel="modulepreload">`. The preload links can then, of course, be added in blocking scripts again.
 
-Slop generators and framework-brained bros can dazzle product managers and other rubes through the volume of their… works, but what they can't do is _understand_ how the web platform works. Coming up with novel ideas and sticking to your guns (guns of caliber "weird counter-intuitive pattern that actually works”) in the face of common wisdom is something that will forever be a human's job—provided we manage to keep our wits and qualifications about us.
+Slop generators and framework-brained bros can dazzle product managers and other rubes through the volume of their… works, but what they can't do is _understand_ how the web platform works. Coming up with novel ideas and sticking to your guns (guns of caliber “weird counter-intuitive pattern that actually works”) in the face of common wisdom is something that will forever be a human's job—provided we manage to keep our wits and qualifications about us.
