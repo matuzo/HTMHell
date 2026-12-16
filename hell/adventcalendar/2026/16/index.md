@@ -9,7 +9,7 @@ author_links:
     link_label: "pagespeed.one"
 intro: "<p>For years, we lied to browsers. We told them how large images on the page would be, even though we often didn't know ourselves.</p>"
 image: "advent26_16"
-active: false
+active: true
 ---
 
 For years, we lied to browsers. We told them how large images on the page would be, even though we often didn't know ourselves. Browsers believed us and downloaded data based on our estimates. With the `sizes="auto"` attribute, however, we are finally offloading this calculation directly to the browser.

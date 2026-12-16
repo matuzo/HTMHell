@@ -18,7 +18,7 @@ author_links:
     link_label: "rmancuso969 at gmail.com"
 intro: "<p>Is it feasible to write complex numerical tables in HTML that are compatible with screen readers while preserving their distinctive visual presentation?</p>"
 image: "advent26_15"
-active: false
+active: true
 ---
 
 Is it feasible to write complex numerical tables in HTML that are compatible with screen readers while preserving their distinctive visual presentation?
