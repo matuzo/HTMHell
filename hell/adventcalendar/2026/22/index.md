@@ -15,7 +15,7 @@ author_links:
     link_label: "@ItsCrisDiaz@mastodon.social"
 intro: "<p>This article explains how certain HTML nesting patterns can unintentionally break accessibility, why that happens on a technical level and what considerations to have to avoid a negative impact on accessibility.</p>"
 image: "advent26_22"
-active: true
+active: false
 ---
 
 I have been working as an accessibility auditor for almost three years at the moment of writing this article, and something that I have learned is how HTML hides some complexity beneath its simple structure. I found it fascinating how certain interactions can affect accessibility. Fascinating and a bit frustrating because that can create unintended interactions.
@@ -63,7 +63,8 @@ This way we ensure there are no unintended interactions while keeping the semant
 - `switch`
 - `tab`
 
-There is also a special case worth mentioning: the `<a>` tag is also an interactive element, but it does **not** have the presentational children property. 
+There is also a special case worth mentioning: the `<a>` tag is also an interactive element, but it does **not** have the presentational children property.
+
 ## Nesting interactive elements
 
 Now, it’s time for a little extension of this topic. Let’s look at this example:
@@ -79,10 +80,9 @@ Now, it’s time for a little extension of this topic. Let’s look at this exam
 
 As mentioned in the previous section, the **presentational children** property should not expose the inner content’s semantics, but there are exceptions, as mentioned in the [Accessible Rich Internet Applications (WAI-ARIA) 1.2 specification](https://www.w3.org/TR/wai-aria-1.2/#tree_exclusion) in the section **Excluding Elements from the Accessibility Tree**
 
-> Any descendants of elements that have the characteristic "Children Presentational: True" unless the descendant is not allowed to be presentational because it meets one of the conditions for exception described in [Presentational Roles Conflict Resolution](https://www.w3.org/TR/wai-aria-1.2/#conflict_resolution_presentation_none}). However, the text content of any excluded descendants is included.
+> Any descendants of elements that have the characteristic "Children Presentational: True" unless the descendant is not allowed to be presentational because it meets one of the conditions for exception described in [Presentational Roles Conflict Resolution](https://www.w3.org/TR/wai-aria-1.2/#conflict_resolution_presentation_none). However, the text content of any excluded descendants is included.
 
-The **Presentational Roles Conflict Resolutions** is a series of rules the browser has in mind to ensure elements with `role="presentation"` (or in this case, elements with the property presentational children set to true) that decide when to expose a role or not. In this case it is exposed, that is because the role of interactive elements is essential to understand the functionality.
-
+The **Presentational Roles Conflict Resolutions** is a series of rules the browser has in mind to ensure elements with `role="presentation"` or elements with the property presentational children set to true that decide when to expose a role or not. In this case it is exposed, that is because the role of interactive elements is essential to understand the functionality. Worth mentioning that, as mentioned previously, links **don't** have a presentational children property, but given its functionality as an interactive element, this set of rules are still relevant to how they expose nested elements.
 
 With that in mind, does that mean this pattern is ok? No, it absolutely is not, part of the reason for this is _exactly_ because both roles are exposed, which create pretty confusing announcements. Coming back to my example, it'd read something like “Link. Product Name. Button. Add To Favorites” which does not leave clear the function of this element. Is it a link or a button? Both have different functionalities, creating a confusing experience for screen reader users.
 
@@ -104,8 +104,6 @@ If you need to make a pattern that includes a link and a button, what should you
 ```
 
 Second, if the design requires some overlap or some “illusion” of nesting, it’s better to use CSS to position those elements instead.
-
-<!-- MM: This whole section is based on the misunderstanding that the link role has presentational children, isn't it? Since links don't have children presentational, the conflict resolution rules don't kick in anyway. Please either clarify what you mean, use another example, or delete this section.  -->
 
 ## Using `<header>` or `<footer>` inside different elements
 
@@ -163,11 +161,9 @@ Let’s try a little exercise: What is the accessible name of this button?
 
 If your answer is “Image Test”, I am afraid to tell you it’s incorrect. The answer is…the button has no accessible name…kind of…it's complicated. Let's start with the basics: when you check the element in the accessibility tree, this is what you'll get:
 
-![Developer tools tree view showing a button element with focusable: true, containing a figure with an image labeled ‘Image’ and a figcaption containing static text ‘Test’](aZ4tvBm.png)
+![Developer tools tree view showing a button element with focusable: true, containing a figure with an image labeled ‘Image’ and a figcaption containing static text ‘Test’. The accessibility tree is exposing the button as an element with no accessible name.](aZ4tvBm.png)
 
-Why did that happen? To answer that question, we need to understand how elements get an accessible name.
-
-<!-- MM: Most people won't understand what happened by looking at the image, Explain what happened. -->
+Normally, a button gets its accessible name with the content that is inside it, but in this case, the accessibility tree is exposing it as a button with no accessible name! Why did that happen? To answer that question, we need to understand how elements get an accessible name.
 
 This answer is in the [ARIA specification](https://w3c.github.io/aria/#namefromcontent). There are three scenarios:
 
@@ -187,21 +183,11 @@ Now, one thing is the intention, and other thing is what happens in practice, an
 
 This "repair heuristics" approach some screen readers take in this specific case makes total sense: if you add content inside an interactive element as a `<button>` or an `<a>` tag, it is likely you meant the content of it to behave as the accessible name, so in order to not create unlabeled interactive elements, they go beyond the specs and make sure the content is taken as part of the accessible name.
 
-Now, what exactly happens when you start testing those behaviors? Well, to answer that, I created [A CodePen recreating the scenarios mentioned in this section](https://codepen.io/ItsCrisDiaz/pen/NPNQWpp) and tested them with a combination of screen readers and browsers:
+Now, what exactly happens when you start testing those behaviors? Well, to answer that, I created [A CodePen recreating the scenarios mentioned in this section](https://codepen.io/ItsCrisDiaz/pen/NPNQWpp). 
 
-- NVDA with Chrome
-- NVDA with Firefox
-- JAWS with Chrome
-- JAWS with Firefox
-- TalkBack with Chromes
-- VoiceOver (iOS) with Safari
+<details>
 
-
-<!-- 
-MM: Please add the versions of NVDA and JAWS you have tested with
--->
-
-Here's what I tested:
+<summary><strong>Demo of the code I used</strong></summary>
 
 ```html
 <h1>Accessible name testing</h1>
@@ -267,6 +253,18 @@ Here's what I tested:
 </button>
 ```
 
+</details><br>
+
+I tested with a combination of screen readers and browsers:
+
+- NVDA 2026.3.2 with Chrome
+- NVDA 2026.3.2 with Firefox
+- JAWS 2025.2506.170 with Chrome
+- JAWS 2025.2506.170 with Firefox
+- TalkBack with Chrome
+- VoiceOver (iOS) with Safari
+
+
 ### Now, with NVDA, both in Chrome and Firefox, we get this:
 
 - `<figure>`: Image, graphic. Caption. Test button
@@ -295,10 +293,9 @@ JAWS and TalkBack _don't_ seem to have any repair ruleset in this case, so the n
 - Unlabeled `<section>`: Section content. Button
 - Labeled `<section>`: Page section. Button
 
-This is very interesting, there is a repair ruleset but it has very different results than the ones we saw with NVDA: on the `<figure>` element, it is completely ignoring the image and it's using only *Test* as an accessible name! And regarding landmarks, if the landmarks have an accessible name, the buttons will use that as an accessible name as well. If they don't, they'll use the content as the button's accessible name instead.
+This is very interesting, there is a repair ruleset but it has very different results than the ones we saw with NVDA: on the `<figure>` element, it is completely ignoring the image and it's using only _Test_ as an accessible name! And regarding landmarks, if the landmarks have an accessible name, the buttons will use that as an accessible name as well. If they don't, they'll use the content as the button's accessible name instead.
 
 Now, all these inconsistencies should be enough argument to avoid them. You may think these examples are nothing you'd find on a real site, but the truth is, I have seen those cases. In fact, that was the main reason I decided to write this article in the first place.
-
 
 While I haven't seen developers nest a whole landmark inside an interactive element, I have seen them nesting `<article>` and `<figure>` tags inside links or buttons, creating this issue. That pattern was chosen because it is intended that the whole element's area is clickable. There are way better ways to do that, instead of wrapping the whole container in an `<a>` or a `<button>`, the best way is to add the link/button markup only to the intended content, like so:
 
