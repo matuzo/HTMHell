@@ -48,5 +48,17 @@ module.exports = {
 
   teaser: content => {
     return content.split('<!-- teaser -->')[0]
-  } 
+  },
+
+  onlyActive: collection => {
+    return collection.filter(item => item.data.active)
+  },
+
+  removeSvgFigures: content => {
+    return content
+      .replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/gi, figure => {
+        return /<svg\b/i.test(figure) ? '' : figure
+      })
+      .replace(/<div class="tm-advent-map">[\s\S]*?<\/div>/gi, '')
+  }
 }
