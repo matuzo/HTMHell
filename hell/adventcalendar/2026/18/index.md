@@ -4,12 +4,12 @@ author: "Sid Vishnoi"
 author_bio: "Sid Vishnoi is obsessed with the web platform, exploring every layer from the frontend to browser extensions and engine internals."
 date: 2026-12-18
 author_links:
-  - label: "Site"
+  - label: "Website"
     url: "https://sidvishnoi.com/"
-    link_label: "Website"
+    link_label: "sidvishnoi.com"
 intro: "<p>Stop wasting mobile bandwidth! Conditionally load images using CSS, the HTML picture element, or native lazy loading.</p>"
 image: "advent26_18"
-active: false
+active: true
 ---
 
 In a design I worked on, the hero section featured two images arranged in an asymmetric grid ([preview](./sample-layout.png)). On mobile, stacking both images pushed the actual content too far down, so we showed only one. The second image wasn't purely decorative, but it wasn't worth downloading on a phone either.
