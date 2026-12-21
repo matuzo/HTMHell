@@ -12,7 +12,7 @@ author_links:
     link_label: "polypane.app"
 intro: "<p>If you're reading this post, you are probably using `rem`s or `em`s to size your fonts. You do this because, when a user resizes their default font, your text will automatically scale to accommodate that.</p>"
 image: "advent26_19"
-active: false
+active: true
 ---
 
 If you're reading this post, you are probably using `rem`s or `em`s to size your fonts. You do this because, when a user resizes their default font, your text will automatically scale to accommodate that. But what if I told you that's not exactly how it works? Read on to learn why and how to opt into text-scaling properly.
